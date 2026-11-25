@@ -125,11 +125,15 @@ export default defineConfig({
           ],
         }),
         starlightAutoSidebar(),
+        // REST API specs are fetched on every build. algod and kmd follow
+        // go-algorand's `rel/stable` branch so the reference matches the
+        // released node rather than unreleased work on master. Indexer has no
+        // stable branch, so it follows `main`.
         starlightOpenAPI([
           {
             base: 'reference/rest-api/algod',
             schema:
-              'https://raw.githubusercontent.com/algorand/go-algorand/refs/heads/master/daemon/algod/api/algod.oas3.yml',
+              'https://raw.githubusercontent.com/algorand/go-algorand/refs/heads/rel/stable/daemon/algod/api/algod.oas3.yml',
             sidebar: {
               label: 'algod',
               group: algodAPIDocsSidebarGroup,
@@ -151,7 +155,7 @@ export default defineConfig({
           {
             base: 'reference/rest-api/kmd',
             schema:
-              'https://raw.githubusercontent.com/algorand/go-algorand/refs/heads/master/daemon/kmd/api/swagger.json',
+              'https://raw.githubusercontent.com/algorand/go-algorand/refs/heads/rel/stable/daemon/kmd/api/swagger.json',
             sidebar: {
               label: 'kmd',
               group: kmdAPIDocsSidebarGroup,

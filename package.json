@@ -14,6 +14,8 @@
     "astro": "astro",
     "test": "vitest run",
     "test:watch": "vitest",
+    "check:version-claims": "npx tsx scripts/check-version-claims.ts",
+    "check:version-claims:update": "npx tsx scripts/check-version-claims.ts --update-baseline",
     "_section:utils": "====================== Helper Scripts ======================",
     "generate-opcode-list": "npx tsx scripts/generate-opcode-list.ts",
     "update:opcodes": "npx tsx scripts/update-opcodes.ts",
