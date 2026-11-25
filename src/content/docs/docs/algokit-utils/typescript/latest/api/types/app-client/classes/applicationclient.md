@@ -5,7 +5,7 @@ prev: false
 title: "ApplicationClient"
 ---
 
-Defined in: [src/types/app-client.ts:1798](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1798)
+Defined in: [src/types/app-client.ts:1799](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1799)
 
 :::caution[Deprecated]
 Use `AppClient` instead e.g. via `algorand.client.getAppClientById` or
@@ -22,7 +22,7 @@ Application client - a class that wraps an ARC-0032 app spec and provides high p
 
 > **new ApplicationClient**(`appDetails`, `algod`): `ApplicationClient`
 
-Defined in: [src/types/app-client.ts:1825](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1825)
+Defined in: [src/types/app-client.ts:1826](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1826)
 
 :::caution[Deprecated]
 Use `AppClient` instead e.g. via `algorand.client.getAppClientById` or
@@ -57,7 +57,7 @@ An algod instance
 
 > **call**(`call?`): `Promise`\<[`AppCallTransactionResult`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/appcalltransactionresult/)\>
 
-Defined in: [src/types/app-client.ts:2148](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2148)
+Defined in: [src/types/app-client.ts:2149](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2149)
 
 :::caution[Deprecated]
 Use `appClient.send.call` or `appClient.createTransaction.call` from an `AppClient` instance instead.
@@ -85,7 +85,7 @@ The result of the call
 
 > **callOfType**(`call?`, `callType`): `Promise`\<[`AppCallTransactionResult`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/appcalltransactionresult/)\>
 
-Defined in: [src/types/app-client.ts:2230](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2230)
+Defined in: [src/types/app-client.ts:2231](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2231)
 
 :::caution[Deprecated]
 Use `appClient.send.call` or `appClient.createTransaction.call` from an `AppClient` instance instead.
@@ -119,7 +119,7 @@ The result of the call
 
 > **clearState**(`call?`): `Promise`\<[`AppCallTransactionResult`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/appcalltransactionresult/)\>
 
-Defined in: [src/types/app-client.ts:2207](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2207)
+Defined in: [src/types/app-client.ts:2208](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2208)
 
 :::caution[Deprecated]
 Use `appClient.send.clearState` or `appClient.createTransaction.clearState` from an `AppClient` instance instead.
@@ -147,7 +147,7 @@ The result of the call
 
 > **closeOut**(`call?`): `Promise`\<[`AppCallTransactionResult`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/appcalltransactionresult/)\>
 
-Defined in: [src/types/app-client.ts:2196](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2196)
+Defined in: [src/types/app-client.ts:2197](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2197)
 
 :::caution[Deprecated]
 Use `appClient.send.closeOut` or `appClient.createTransaction.closeOut` from an `AppClient` instance instead.
@@ -175,7 +175,7 @@ The result of the call
 
 > **compile**(`compilation?`): `Promise`\<\{ `approvalCompiled`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); `clearCompiled`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); \}\>
 
-Defined in: [src/types/app-client.ts:1864](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1864)
+Defined in: [src/types/app-client.ts:1865](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1865)
 
 :::caution[Deprecated]
 Use `AppClient.compile()` instead.
@@ -203,7 +203,7 @@ The compiled approval and clear state programs
 
 > **create**(`create?`): `Promise`\<\{ `appAddress`: `string`; `appId`: `number` \| `bigint`; `compiledApproval`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); `compiledClear`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); `confirmation?`: `PendingTransactionResponse`; `confirmations?`: `PendingTransactionResponse`[]; `return?`: [`ABIReturn`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/abireturn/); `transaction`: `Transaction`; `transactions`: `Transaction`[]; \}\>
 
-Defined in: [src/types/app-client.ts:2043](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2043)
+Defined in: [src/types/app-client.ts:2044](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2044)
 
 :::caution[Deprecated]
 Use `create` from an `AppFactory` instance instead.
@@ -231,7 +231,7 @@ The details of the created app, or the transaction to create it if `skipSending`
 
 > **delete**(`call?`): `Promise`\<[`AppCallTransactionResult`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/appcalltransactionresult/)\>
 
-Defined in: [src/types/app-client.ts:2218](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2218)
+Defined in: [src/types/app-client.ts:2219](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2219)
 
 :::caution[Deprecated]
 Use `appClient.send.delete` or `appClient.createTransaction.delete` from an `AppClient` instance instead.
@@ -259,7 +259,7 @@ The result of the call
 
 > **deploy**(`deploy?`): `Promise`\<`Partial`\<[`AppCompilationResult`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/appcompilationresult/)\> & [`AppMetadata`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/appmetadata/) & `object` \| \{ `appAddress`: `string`; `appId`: `number` \| `bigint`; `compiledApproval`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); `compiledClear`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); `confirmation`: `PendingTransactionResponse`; `confirmations`: `PendingTransactionResponse`[]; `createdMetadata`: [`AppDeployMetadata`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/appdeploymetadata/); `createdRound`: `number`; `deletable?`: `boolean`; `deleted`: `boolean`; `name`: `string`; `operationPerformed`: `"update"` \| `"create"`; `return?`: [`ABIReturn`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/abireturn/); `transaction`: `Transaction`; `transactions`: `Transaction`[]; `updatable?`: `boolean`; `updatedRound`: `number`; `version`: `string`; \} \| \{ `appAddress`: `string`; `appId`: `number` \| `bigint`; `compiledApproval`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); `compiledClear`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); `confirmation`: `PendingTransactionResponse`; `confirmations`: `PendingTransactionResponse`[]; `createdMetadata`: [`AppDeployMetadata`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/appdeploymetadata/); `createdRound`: `number`; `deletable?`: `boolean`; `deleted`: `boolean`; `deleteResult`: [`ConfirmedTransactionResult`](/docs/algokit-utils/typescript/latest/api/types/transaction/interfaces/confirmedtransactionresult/); `deleteReturn?`: [`ABIReturn`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/abireturn/); `name`: `string`; `operationPerformed`: `"replace"`; `return?`: [`ABIReturn`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/abireturn/); `transaction`: `Transaction`; `transactions`: `Transaction`[]; `updatable?`: `boolean`; `updatedRound`: `number`; `version`: `string`; \}\>
 
-Defined in: [src/types/app-client.ts:1932](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1932)
+Defined in: [src/types/app-client.ts:1933](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1933)
 
 :::caution[Deprecated]
 Use `deploy` from an `AppFactory` instance instead.
@@ -293,7 +293,7 @@ The metadata and transaction result(s) of the deployment, or just the metadata i
 
 > **exportSourceMaps**(): [`AppSourceMaps`](/docs/algokit-utils/typescript/latest/api/types/app-client/interfaces/appsourcemaps/)
 
-Defined in: [src/types/app-client.ts:1897](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1897)
+Defined in: [src/types/app-client.ts:1898](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1898)
 
 Export the current source maps for the app.
 
@@ -309,7 +309,7 @@ The source maps
 
 > **exposeLogicError**(`e`, `isClear?`): `Error`
 
-Defined in: [src/types/app-client.ts:2552](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2552)
+Defined in: [src/types/app-client.ts:2553](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2553)
 
 Takes an error that may include a logic error from a smart contract call and re-exposes the error to include source code information via the source map.
 This is automatically used within `ApplicationClient` but if you pass `skipSending: true` e.g. if doing a group transaction
@@ -341,7 +341,7 @@ The new error, or if there was no logic error or source map then the wrapped err
 
 > **fundAppAccount**(`fund`): `Promise`\<[`SendTransactionResult`](/docs/algokit-utils/typescript/latest/api/types/transaction/interfaces/sendtransactionresult/) \| \{ `confirmation`: `PendingTransactionResponse`; `confirmations`: `PendingTransactionResponse`[]; `groupId`: `string`; `returns?`: [`ABIReturn`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/abireturn/)[]; `transaction`: `Transaction`; `transactions`: `Transaction`[]; `txIds`: `string`[]; \} & `object`\>
 
-Defined in: [src/types/app-client.ts:2269](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2269)
+Defined in: [src/types/app-client.ts:2270](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2270)
 
 Funds Algo into the app account for this app.
 
@@ -365,7 +365,7 @@ The result of the funding
 
 > **getABIMethod**(`method`): `ABIMethod` \| `undefined`
 
-Defined in: [src/types/app-client.ts:2510](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2510)
+Defined in: [src/types/app-client.ts:2511](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2511)
 
 Returns the ABI Method for the given method name string for the app represented by this application client instance
 
@@ -389,7 +389,7 @@ The ABI method for the given method
 
 > **getABIMethodParams**(`method`): `ABIMethodParams` \| `undefined`
 
-Defined in: [src/types/app-client.ts:2488](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2488)
+Defined in: [src/types/app-client.ts:2489](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2489)
 
 :::caution[Deprecated]
 Use `appClient.getABIMethod` instead.
@@ -417,7 +417,7 @@ The ABI method params for the given method
 
 > **getAppReference**(): `Promise`\<[`AppMetadata`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/appmetadata/) \| [`AppReference`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/appreference/)\>
 
-Defined in: [src/types/app-client.ts:2522](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2522)
+Defined in: [src/types/app-client.ts:2523](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2523)
 
 :::caution[Deprecated]
 Use `appClient.appId` and `appClient.appAddress` from an `AppClient` instance instead.
@@ -438,7 +438,7 @@ The app reference, or if deployed using the `deploy` method, the app metadata to
 
 > **getBoxNames**(): `Promise`\<[`BoxName`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/boxname/)[]\>
 
-Defined in: [src/types/app-client.ts:2325](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2325)
+Defined in: [src/types/app-client.ts:2326](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2326)
 
 Returns the names of all current boxes for the current app.
 
@@ -454,7 +454,7 @@ The names of the boxes
 
 > **getBoxValue**(`name`): `Promise`\<`Uint8Array`\<`ArrayBufferLike`\>\>
 
-Defined in: [src/types/app-client.ts:2340](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2340)
+Defined in: [src/types/app-client.ts:2341](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2341)
 
 Returns the value of the given box for the current app.
 
@@ -478,7 +478,7 @@ The current box value as a byte array
 
 > **getBoxValueFromABIType**(`name`, `type`): `Promise`\<`ABIValue`\>
 
-Defined in: [src/types/app-client.ts:2356](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2356)
+Defined in: [src/types/app-client.ts:2357](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2357)
 
 Returns the value of the given box for the current app.
 
@@ -506,7 +506,7 @@ The current box value as a byte array
 
 > **getBoxValues**(`filter?`): `Promise`\<`object`[]\>
 
-Defined in: [src/types/app-client.ts:2372](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2372)
+Defined in: [src/types/app-client.ts:2373](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2373)
 
 Returns the values of all current boxes for the current app.
 Note: This will issue multiple HTTP requests (one per box) and it's not an atomic operation so values may be out of sync.
@@ -531,7 +531,7 @@ The (name, value) pair of the boxes with values as raw byte arrays
 
 > **getBoxValuesFromABIType**(`type`, `filter?`): `Promise`\<`object`[]\>
 
-Defined in: [src/types/app-client.ts:2394](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2394)
+Defined in: [src/types/app-client.ts:2395](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2395)
 
 Returns the values of all current boxes for the current app decoded using an ABI Type.
 Note: This will issue multiple HTTP requests (one per box) and it's not an atomic operation so values may be out of sync.
@@ -562,7 +562,7 @@ The (name, value) pair of the boxes with values as the ABI Value
 
 > **getCallArgs**(`args`, `sender`): `Promise`\<[`AppCallArgs`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/appcallargs/) \| `undefined`\>
 
-Defined in: [src/types/app-client.ts:2418](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2418)
+Defined in: [src/types/app-client.ts:2419](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2419)
 
 :::caution[Deprecated]
 Use `appClient.params.*` from an `AppClient` instance instead.
@@ -596,7 +596,7 @@ The call args ready to pass into an app call
 
 > **getGlobalState**(): `Promise`\<[`AppState`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/appstate/)\>
 
-Defined in: [src/types/app-client.ts:2297](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2297)
+Defined in: [src/types/app-client.ts:2298](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2298)
 
 Returns global state for the current app.
 
@@ -612,7 +612,7 @@ The global state
 
 > **getLocalState**(`account`): `Promise`\<[`AppState`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/appstate/)\>
 
-Defined in: [src/types/app-client.ts:2311](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2311)
+Defined in: [src/types/app-client.ts:2312](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2312)
 
 Returns local state for the given account / account address.
 
@@ -634,7 +634,7 @@ The global state
 
 > **importSourceMaps**(`sourceMaps`): `void`
 
-Defined in: [src/types/app-client.ts:1914](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1914)
+Defined in: [src/types/app-client.ts:1915](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L1915)
 
 Import source maps for the app.
 
@@ -656,7 +656,7 @@ The source maps to import
 
 > **optIn**(`call?`): `Promise`\<[`AppCallTransactionResult`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/appcalltransactionresult/)\>
 
-Defined in: [src/types/app-client.ts:2185](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2185)
+Defined in: [src/types/app-client.ts:2186](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2186)
 
 :::caution[Deprecated]
 Use `appClient.send.optIn` or `appClient.createTransaction.optIn` from an `AppClient` instance instead.
@@ -684,7 +684,7 @@ The result of the call
 
 > **update**(`update?`): `Promise`\<\{ `compiledApproval`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); `compiledClear`: [`CompiledTeal`](/docs/algokit-utils/typescript/latest/api/types/app/interfaces/compiledteal/); `confirmation?`: `PendingTransactionResponse`; `confirmations?`: `PendingTransactionResponse`[]; `return?`: [`ABIReturn`](/docs/algokit-utils/typescript/latest/api/types/app/type-aliases/abireturn/); `transaction`: `Transaction`; `transactions`: `Transaction`[]; \}\>
 
-Defined in: [src/types/app-client.ts:2107](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2107)
+Defined in: [src/types/app-client.ts:2108](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/app-client.ts#L2108)
 
 :::caution[Deprecated]
 Use `appClient.send.update` or `appClient.createTransaction.update` from an `AppClient` instance instead.

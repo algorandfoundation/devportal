@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   manifestKey,
   readImportManifest,
+  versionLabel,
   writeImportManifest,
 } from '../../imports/manifest.js';
 import type { ImportManifestEntry } from '../../imports/manifest.js';
@@ -23,6 +24,32 @@ describe('manifestKey', () => {
     expect(manifestKey('algokit-utils', 'TypeScript', 'latest')).toBe(
       'docs/algokit-utils/typescript/latest',
     );
+  });
+});
+
+describe('versionLabel', () => {
+  const rolling = entry('algorandfoundation/a');
+
+  it('names the release tag for an import from a release', () => {
+    expect(versionLabel({ ...rolling, releaseTag: 'v9.2.2' }, 'Latest')).toBe(
+      'Latest (v9.2.2)',
+    );
+  });
+
+  it('never calls a build of the default branch "Latest"', () => {
+    expect(versionLabel(rolling, 'Latest')).toBe(
+      'Unreleased (main, 2026-11-23)',
+    );
+  });
+
+  it('uses the import date when the bundle does not say when it was built', () => {
+    expect(versionLabel({ ...rolling, builtAt: null }, 'Latest')).toBe(
+      'Unreleased (main, 2026-11-24)',
+    );
+  });
+
+  it('falls back to the configured label when nothing is recorded', () => {
+    expect(versionLabel(undefined, 'Latest')).toBe('Latest');
   });
 });
 

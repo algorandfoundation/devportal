@@ -5,6 +5,18 @@
  * downloads devportal-docs.tar.gz from the appropriate GitHub Release,
  * and unpacks content to the correct location in src/content/docs/.
  *
+ * Which release:
+ * - version slug `latest` -> the repo's latest STABLE release (GitHub's
+ *   "latest release", which excludes pre-releases and drafts). The rolling
+ *   `docs-latest` pre-release built from the default branch is not used, so
+ *   the portal does not document unreleased APIs.
+ * - any other slug -> the release with that tag.
+ *
+ * If the latest stable release has no docs bundle (it was cut before the
+ * library adopted the publish action), the variant is SKIPPED: its committed
+ * content is left as it is and the run still succeeds. scripts/check-freshness.ts
+ * lists these.
+ *
  * Every successful import is recorded in imports/import-manifest.json
  * (upstream commit, build time and release asset date), which
  * scripts/check-freshness.ts uses to detect docs that have fallen behind.
@@ -96,7 +108,8 @@ interface DownloadTask {
   librarySlug: string;
   variant: GithubArtifactConfig;
   version: VersionConfig;
-  releaseTag: string;
+  /** Release tag to import, or null to resolve the latest stable release. */
+  releaseTag: string | null;
   destDir: string;
   prefix: string;
   postImportTransforms?: PostImportTransform[];
@@ -119,7 +132,7 @@ function buildTasks(): DownloadTask[] {
             librarySlug: lib.metadata.slug,
             variant,
             version,
-            releaseTag: version.slug === 'latest' ? 'docs-latest' : version.slug,
+            releaseTag: version.slug === 'latest' ? null : version.slug,
             destDir: join(CONTENT_DOCS_DIR, prefix),
             prefix,
             postImportTransforms: variant.postImportTransforms,
@@ -341,29 +354,47 @@ function normalizeAllLinks(
   }
 }
 
+/** The latest stable release exists but carries no docs bundle. Not an error. */
+class MissingArtifactError extends Error {
+  constructor(tag: string, repo: string) {
+    super(
+      `latest stable release ${tag} of ${repo} has no '${ASSET_NAME}'; ` +
+        `keeping committed content until a release ships one`,
+    );
+  }
+}
+
 async function downloadAndUnpack(
   task: DownloadTask,
 ): Promise<ImportManifestEntry> {
-  const { variant, version, releaseTag, destDir, prefix } = task;
-  const label = `${variant.owner}/${variant.repo}@${releaseTag} (${variant.language} ${version.slug})`;
+  const { variant, version, destDir, prefix } = task;
+  const repoName = `${variant.owner}/${variant.repo}`;
 
   if (!octokit) throw new Error('No octokit instance');
 
-  // 1. Fetch release by tag
+  // 1. Fetch the release: an explicit tag, or the latest stable release
   console.log(
-    `  Fetching release ${releaseTag} from ${variant.owner}/${variant.repo}...`,
+    `  Fetching ${task.releaseTag ?? 'latest stable'} release from ${repoName}...`,
   );
-  const release = await octokit.rest.repos.getReleaseByTag({
-    owner: variant.owner,
-    repo: variant.repo,
-    tag: releaseTag,
-  });
+  const release = task.releaseTag
+    ? await octokit.rest.repos.getReleaseByTag({
+        owner: variant.owner,
+        repo: variant.repo,
+        tag: task.releaseTag,
+      })
+    : await octokit.rest.repos.getLatestRelease({
+        owner: variant.owner,
+        repo: variant.repo,
+      });
+  const releaseTag = release.data.tag_name;
+  const label = `${repoName}@${releaseTag} (${variant.language} ${version.slug})`;
 
   // 2. Find the tarball asset
   const asset = release.data.assets.find((a) => a.name === ASSET_NAME);
   if (!asset) {
+    if (!task.releaseTag) throw new MissingArtifactError(releaseTag, repoName);
     throw new Error(
-      `Asset '${ASSET_NAME}' not found in release '${releaseTag}' of ${variant.owner}/${variant.repo}`,
+      `Asset '${ASSET_NAME}' not found in release '${releaseTag}' of ${repoName}`,
     );
   }
 
@@ -460,7 +491,7 @@ async function downloadAndUnpack(
     console.log(`  Done: ${label} -> ${prefix}/`);
 
     return {
-      repo: `${variant.owner}/${variant.repo}`,
+      repo: repoName,
       releaseTag,
       ref: upstreamRef,
       builtAt: upstreamBuiltAt,
@@ -490,7 +521,7 @@ async function main(): Promise<void> {
     console.log('Dry run — no downloads will be performed.\n');
     for (const task of tasks) {
       console.log(
-        `  Would download: ${task.variant.owner}/${task.variant.repo}@${task.releaseTag}`,
+        `  Would download: ${task.variant.owner}/${task.variant.repo}@${task.releaseTag ?? '<latest stable release>'}`,
       );
       console.log(`    -> ${task.prefix}/`);
     }
@@ -500,6 +531,7 @@ async function main(): Promise<void> {
   console.log(`Found ${tasks.length} artifact variant(s) to download.${REPO_FILTER ? ` (filtered by --repo ${REPO_FILTER})` : ''}\n`);
 
   const failures: Array<{ label: string; error: string }> = [];
+  const skipped: string[] = [];
   const manifest = readImportManifest();
 
   for (const task of tasks) {
@@ -508,8 +540,13 @@ async function main(): Promise<void> {
         manifestKey(task.librarySlug, task.variant.language, task.version.slug)
       ] = await downloadAndUnpack(task);
     } catch (err) {
-      const label = `${task.variant.owner}/${task.variant.repo}@${task.releaseTag}`;
       const message = err instanceof Error ? err.message : String(err);
+      if (err instanceof MissingArtifactError) {
+        console.warn(`  Skipped: ${message}`);
+        skipped.push(message);
+        continue;
+      }
+      const label = `${task.variant.owner}/${task.variant.repo}@${task.releaseTag ?? 'latest'}`;
       console.error(`  Failed: ${label}: ${message}`);
       failures.push({ label, error: message });
     }
@@ -519,6 +556,11 @@ async function main(): Promise<void> {
   writeImportManifest(manifest);
 
   console.log('');
+  if (skipped.length > 0) {
+    console.warn(`${skipped.length} variant(s) skipped (no docs bundle on the latest stable release):`);
+    for (const s of skipped) console.warn(`  - ${s}`);
+    console.log('');
+  }
   if (failures.length > 0) {
     console.error(`${failures.length} failure(s):`);
     for (const f of failures) {
