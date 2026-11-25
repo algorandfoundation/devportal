@@ -23,6 +23,7 @@ export const config: LibraryImportConfig = {
       versions: [{ slug: 'latest', label: 'Latest' }],
       owner: 'algorandfoundation',
       repo: 'puya',
+      apiReferenceUrl: 'https://algorandfoundation.github.io/puya/api/algopy/algopy/',
       postImportTransforms: [
         {
           pattern: '**/*.{md,mdx}',

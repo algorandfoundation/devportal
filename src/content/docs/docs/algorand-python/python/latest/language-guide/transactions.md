@@ -10,13 +10,13 @@ The following types are available:
 
 | Group Transactions                                                                          | Inner Transaction Field sets                                            | Inner Transaction                                                                                     |
 | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [PaymentTransaction](/docs/algorand-python/python/latest/api/algopy/algopygtxn/#class-paymenttransaction)                 | [Payment](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-payment)                   | [PaymentInnerTransaction](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-paymentinnertransaction)                 |
-| [KeyRegistrationTransaction](/docs/algorand-python/python/latest/api/algopy/algopygtxn/#class-keyregistrationtransaction) | [KeyRegistration](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-keyregistration)   | [KeyRegistrationInnerTransaction](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-keyregistrationinnertransaction) |
-| [AssetConfigTransaction](/docs/algorand-python/python/latest/api/algopy/algopygtxn/#class-assetconfigtransaction)         | [AssetConfig](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-assetconfig)           | [AssetConfigInnerTransaction](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-assetconfiginnertransaction)         |
-| [AssetTransferTransaction](/docs/algorand-python/python/latest/api/algopy/algopygtxn/#class-assettransfertransaction)     | [AssetTransfer](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-assettransfer)       | [AssetTransferInnerTransaction](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-assettransferinnertransaction)     |
-| [AssetFreezeTransaction](/docs/algorand-python/python/latest/api/algopy/algopygtxn/#class-assetfreezetransaction)         | [AssetFreeze](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-assetfreeze)           | [AssetFreezeInnerTransaction](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-assetfreezeinnertransaction)         |
-| [ApplicationCallTransaction](/docs/algorand-python/python/latest/api/algopy/algopygtxn/#class-applicationcalltransaction) | [ApplicationCall](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-applicationcall)   | [ApplicationCallInnerTransaction](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-applicationcallinnertransaction) |
-| [Transaction](/docs/algorand-python/python/latest/api/algopy/algopygtxn/#class-transaction)                               | [InnerTransaction](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-innertransaction) | [InnerTransactionResult](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#class-innertransactionresult)                   |
+| [PaymentTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/)                 | [Payment](https://algorandfoundation.github.io/puya/api/algopy/algopy/)                   | [PaymentInnerTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/)                 |
+| [KeyRegistrationTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/) | [KeyRegistration](https://algorandfoundation.github.io/puya/api/algopy/algopy/)   | [KeyRegistrationInnerTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/) |
+| [AssetConfigTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/)         | [AssetConfig](https://algorandfoundation.github.io/puya/api/algopy/algopy/)           | [AssetConfigInnerTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/)         |
+| [AssetTransferTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/)     | [AssetTransfer](https://algorandfoundation.github.io/puya/api/algopy/algopy/)       | [AssetTransferInnerTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/)     |
+| [AssetFreezeTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/)         | [AssetFreeze](https://algorandfoundation.github.io/puya/api/algopy/algopy/)           | [AssetFreezeInnerTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/)         |
+| [ApplicationCallTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/) | [ApplicationCall](https://algorandfoundation.github.io/puya/api/algopy/algopy/)   | [ApplicationCallInnerTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/) |
+| [Transaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/)                               | [InnerTransaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/) | [InnerTransactionResult](https://algorandfoundation.github.io/puya/api/algopy/algopy/)                   |
 
 ## Group Transactions
 
@@ -43,7 +43,7 @@ class MyContract(algopy.ARC4Contract):
 
 Group transactions can also be created using the group index of the transaction.
 If instantiating one of the type specific transactions they will be checked to ensure the transaction is of the expected type.
-[Transaction](/docs/algorand-python/python/latest/api/algopy/algopygtxn/#class-transaction) is not checked for a specific type and provides access to all transaction fields
+[Transaction](https://algorandfoundation.github.io/puya/api/algopy/algopy/) is not checked for a specific type and provides access to all transaction fields
 
 For example, to obtain a reference to a payment transaction:
 
@@ -60,7 +60,7 @@ def process_payment(group_index: algopy.UInt64) -> None:
 ## Inner Transactions
 
 Inner transactions are defined using the parameter types, and can then be submitted individually by calling the
-`.submit()` method, or as a group by calling [`submit_txns`](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#submit_txns)
+`.submit()` method, or as a group by calling [`submit_txns`](https://algorandfoundation.github.io/puya/api/algopy/algopy/)
 
 ### Examples
 
@@ -127,9 +127,9 @@ def example() -> tuple[Asset, Bytes]:
 
 #### Submitting a group with dynamic number of inner transactions
 
-[`.stage()`](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#innertransactionstage) method in inner transaction classes and [`algopy.itxn.submit_staged()`](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#submit_staged) function allow for composition of dynamically sized inner transaction groups. It makes some sacrifices to the developer experience in order to support this scenario, so its use should be limited to situations that require it; an example being when an arbitrary number of transactions must be submitted as a single group in order for another application to introspect this group. In most cases, it will be easier to create variadic groups in batches and rely on the atomic nature of the outer transaction to provide transactional consistency.
+[`.stage()`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) method in inner transaction classes and [`algopy.itxn.submit_staged()`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) function allow for composition of dynamically sized inner transaction groups. It makes some sacrifices to the developer experience in order to support this scenario, so its use should be limited to situations that require it; an example being when an arbitrary number of transactions must be submitted as a single group in order for another application to introspect this group. In most cases, it will be easier to create variadic groups in batches and rely on the atomic nature of the outer transaction to provide transactional consistency.
 
-The first transaction staged for any group should pass `begin_group=True` and all other transactions can omit that parameter as it has a default value of `False`. Exactly one call to `stage` with `begin_group=True` is required for each transaction group. Otherwise, it will fail when executed on chain. When all transactions in the group have been staged, [`algopy.itxn.submit_staged()`](/docs/algorand-python/python/latest/api/algopy/algopyitxn/#submit_staged) can be called to dispatch these transactions.
+The first transaction staged for any group should pass `begin_group=True` and all other transactions can omit that parameter as it has a default value of `False`. Exactly one call to `stage` with `begin_group=True` is required for each transaction group. Otherwise, it will fail when executed on chain. When all transactions in the group have been staged, [`algopy.itxn.submit_staged()`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) can be called to dispatch these transactions.
 
 To read the result from any of these transactions, one can make use of the `GITxn` ops; e.g., `op.GITxn.last_log(n)`, where n is a compile time constant representing the index of the transaction in the group.
 

@@ -81,4 +81,4 @@ algorand = AlgorandClient.default_localnet()
 algod_client: AlgodClient = algorand.client.algod
 ```
 
-See the [API Reference](/docs/algokit-utils/python/latest/api/algokit_utils/) for the full list of exports in each submodule.
+See the [API Reference](https://algorandfoundation.github.io/algokit-utils-py/api/algokit_utils/) for the full list of exports in each submodule.

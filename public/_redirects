@@ -1,0 +1,28 @@
+# Cloudflare Pages redirects.
+#
+# Pages that used to be copied into the portal and are now either served from
+# their imported location or from the owning library's own docs site. Keeping
+# these means old links and search results do not 404.
+#
+# Page-to-page redirects for moved guides are in astro.config.mjs (`redirects`).
+# The rules here need wildcards, which Astro's redirects cannot express.
+#
+# Format: <source> <destination> <status>. More specific rules go first.
+
+# --- Generated API reference now lives on each library's own site -----------
+/docs/algorand-python/python/latest/api/* https://algorandfoundation.github.io/puya/api/algopy/algopy/ 301
+/docs/algorand-typescript/typescript/latest/api/* https://algorandfoundation.github.io/puya-ts/api/ 301
+/docs/algokit-utils/python/latest/api/* https://algorandfoundation.github.io/algokit-utils-py/api/algokit_utils/ 301
+/docs/algokit-subscriber/python/latest/api/* https://algorandfoundation.github.io/algokit-subscriber-py/api/algokit_subscriber/ 301
+
+# --- Old copies of the Subscriber guides -------------------------------------
+/algokit/subscriber/typescript/subscriber/ /docs/algokit-subscriber/typescript/latest/guide/subscriber/ 301
+/algokit/subscriber/typescript/subscriptions/ /docs/algokit-subscriber/typescript/latest/guide/subscriptions/ 301
+/algokit/subscriber/typescript/* /docs/algokit-subscriber/typescript/latest/ 301
+/algokit/subscriber/python/subscriber/ /docs/algokit-subscriber/python/latest/guide/subscriber/ 301
+/algokit/subscriber/python/subscriptions/ /docs/algokit-subscriber/python/latest/guide/subscriptions/ 301
+/algokit/subscriber/python/* /docs/algokit-subscriber/python/latest/ 301
+
+# --- Old copies of the unit testing guides -----------------------------------
+/algokit/unit-testing/typescript/* /algokit/unit-testing/ 301
+/algokit/unit-testing/python/* /algokit/unit-testing/ 301

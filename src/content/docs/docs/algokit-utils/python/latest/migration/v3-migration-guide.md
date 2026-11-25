@@ -42,7 +42,7 @@ The remaining set of guidelines are outlining migrations for specific abstractio
 
 It is important to reiterate that if you have previously relied on `beta` versions of `algokit-utils-py` v2.x, you will need to update your imports to rely on the new interfaces. Errors thrown during import from `beta` will provide a description of the new expected import path.
 
-> As with `v2.x` all public abstractions in `algokit_utils` are available for direct imports `from algokit_utils import ...`, however underlying modules have been refined to be structured loosely around common AVM domains such as `applications`, `transactions`, `accounts`, `assets`, etc. See the [API reference](/docs/algokit-utils/python/latest/api/algokit_utils/) for latest and detailed overview.
+> As with `v2.x` all public abstractions in `algokit_utils` are available for direct imports `from algokit_utils import ...`, however underlying modules have been refined to be structured loosely around common AVM domains such as `applications`, `transactions`, `accounts`, `assets`, etc. See the [API reference](https://algorandfoundation.github.io/algokit-utils-py/api/algokit_utils/) for latest and detailed overview.
 
 ### Step 1 - Replace SDK Clients with AlgorandClient
 

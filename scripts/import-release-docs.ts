@@ -50,6 +50,8 @@ import {
   writeImportManifest,
 } from '../imports/manifest.js';
 import type { ImportManifestEntry } from '../imports/manifest.js';
+import { linkOutApiLinks, linkOutApiSidebar } from '../imports/api-link-out.js';
+import type { SidebarJsonEntry } from '../imports/types.js';
 import type { GithubArtifactConfig, PostImportTransform } from '../imports/types.js';
 import type { VersionConfig } from '../imports/types.js';
 
@@ -354,6 +356,53 @@ function normalizeAllLinks(
   }
 }
 
+// ---------------------------------------------------------------------------
+// API reference link-out
+// ---------------------------------------------------------------------------
+
+/**
+ * Remove the generated `api/` tree and point everything that referenced it at
+ * the library's own API site. Idempotent, so it is also applied to committed
+ * content of variants whose import was skipped.
+ */
+function applyApiLinkOut(
+  destDir: string,
+  prefix: string,
+  apiReferenceUrl: string,
+): void {
+  if (!existsSync(destDir)) return;
+
+  const apiDir = join(destDir, 'api');
+  if (existsSync(apiDir)) {
+    const removed = walkFiles(apiDir).length;
+    rmSync(apiDir, { recursive: true });
+    console.log(`  Removed ${removed} generated API file(s) -> ${apiReferenceUrl}`);
+  }
+
+  const sidebarPath = join(destDir, 'sidebar.json');
+  if (existsSync(sidebarPath)) {
+    const entries: SidebarJsonEntry[] = JSON.parse(
+      readFileSync(sidebarPath, 'utf-8'),
+    );
+    const linked = linkOutApiSidebar(entries, apiReferenceUrl);
+    writeFileSync(sidebarPath, `${JSON.stringify(linked, null, 2)}\n`);
+  }
+
+  let count = 0;
+  for (const filePath of walkFiles(destDir)) {
+    if (!/\.(md|mdx)$/i.test(filePath)) continue;
+    const content = readFileSync(filePath, 'utf-8');
+    const rewritten = linkOutApiLinks(content, prefix, apiReferenceUrl);
+    if (rewritten !== content) {
+      writeFileSync(filePath, rewritten);
+      count++;
+    }
+  }
+  if (count > 0) {
+    console.log(`  Pointed API links at the library site in ${count} file(s)`);
+  }
+}
+
 /** The latest stable release exists but carries no docs bundle. Not an error. */
 class MissingArtifactError extends Error {
   constructor(tag: string, repo: string) {
@@ -488,6 +537,11 @@ async function downloadAndUnpack(
       applyPostImportTransforms(destDir, task.postImportTransforms, prefix);
     }
 
+    // 13. Drop generated API reference in favour of the library's own site
+    if (variant.apiReferenceUrl) {
+      applyApiLinkOut(destDir, prefix, variant.apiReferenceUrl);
+    }
+
     console.log(`  Done: ${label} -> ${prefix}/`);
 
     return {
@@ -524,6 +578,9 @@ async function main(): Promise<void> {
         `  Would download: ${task.variant.owner}/${task.variant.repo}@${task.releaseTag ?? '<latest stable release>'}`,
       );
       console.log(`    -> ${task.prefix}/`);
+      if (task.variant.apiReferenceUrl) {
+        console.log(`    API reference links out to ${task.variant.apiReferenceUrl}`);
+      }
     }
     return;
   }
@@ -544,6 +601,10 @@ async function main(): Promise<void> {
       if (err instanceof MissingArtifactError) {
         console.warn(`  Skipped: ${message}`);
         skipped.push(message);
+        // Committed content stays, but it still must not carry API reference.
+        if (task.variant.apiReferenceUrl) {
+          applyApiLinkOut(task.destDir, task.prefix, task.variant.apiReferenceUrl);
+        }
         continue;
       }
       const label = `${task.variant.owner}/${task.variant.repo}@${task.releaseTag ?? 'latest'}`;

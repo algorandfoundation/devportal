@@ -21,7 +21,7 @@
     "ref": "5224dc6529d8686fa1b3ffbc636733fba769ad23",
     "builtAt": "2026-09-23T15:10:24Z",
     "assetUpdatedAt": "2026-09-23T15:10:25Z",
-    "importedAt": "2026-11-25T03:19:41.491Z"
+    "importedAt": "2026-11-25T03:22:34.121Z"
   },
   "docs/algokit-utils/python/latest": {
     "repo": "algorandfoundation/algokit-utils-py",
@@ -37,7 +37,7 @@
     "ref": "c61f3c8c0284d843932692144a6d34b229c0382c",
     "builtAt": "2026-09-03T19:27:47Z",
     "assetUpdatedAt": "2026-09-03T19:27:49Z",
-    "importedAt": "2026-11-25T03:19:39.352Z"
+    "importedAt": "2026-11-25T03:22:32.408Z"
   },
   "docs/algorand-python/python/latest": {
     "repo": "algorandfoundation/puya",
@@ -45,7 +45,7 @@
     "ref": "27751c364229ae3cd0334fe4071e61690b6879e4",
     "builtAt": "2026-08-24T15:12:46Z",
     "assetUpdatedAt": "2026-08-24T15:12:47Z",
-    "importedAt": "2026-11-25T03:19:40.235Z"
+    "importedAt": "2026-11-25T03:22:33.133Z"
   },
   "docs/algorand-typescript/typescript/latest": {
     "repo": "algorandfoundation/puya-ts",
@@ -53,6 +53,6 @@
     "ref": "bea15e84738419b1f2e16b7b8a4144769c0b5e2f",
     "builtAt": "2026-09-01T15:32:27Z",
     "assetUpdatedAt": "2026-09-01T15:32:28Z",
-    "importedAt": "2026-11-25T03:19:40.947Z"
+    "importedAt": "2026-11-25T03:22:33.634Z"
   }
 }

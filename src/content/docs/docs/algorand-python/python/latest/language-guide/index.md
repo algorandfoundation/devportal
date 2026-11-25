@@ -43,11 +43,11 @@ being statically typed, these interfaces are also statically typed, and require 
 well.
 
 The most basic types on the AVM are `uint64` and `bytes[]`, representing unsigned 64-bit integers
-and byte arrays respectively. These are represented by [`UInt64`](/docs/algorand-python/python/latest/api/algopy/algopy/#class-uint64) and
-[`Bytes`](/docs/algorand-python/python/latest/api/algopy/algopy/#class-bytes) in Algorand Python. There are further "bounded" types supported by the AVM
+and byte arrays respectively. These are represented by [`UInt64`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) and
+[`Bytes`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) in Algorand Python. There are further "bounded" types supported by the AVM
 which are backed by these two simple primitives. For example, `bigint` represents a variably sized
 (up to 512-bits), unsigned integer, but is actually backed by a `bytes[]`. This is represented by
-[`BigUInt`](/docs/algorand-python/python/latest/api/algopy/algopy/#class-biguint) in Algorand Python.
+[`BigUInt`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) in Algorand Python.
 
 Unfortunately, none of these types map to standard Python primitives. In Python, an `int` is
 unsigned, and effectively unbounded. A `bytes` similarly is limited only by the memory available,

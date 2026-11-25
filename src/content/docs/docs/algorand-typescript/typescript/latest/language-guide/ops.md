@@ -4,7 +4,7 @@ title: AVM Operations
 
 # AVM Operations
 
-Algorand TypeScript allows you to express [every op code the AVM has available](https://dev.algorand.co/reference/algorand-teal/opcodes/), excluding those that manipulate the stack or control execution, as these would interfere with the compiler. These are all exported from the ops module. It is possible to import [ops module](/docs/algorand-typescript/typescript/latest/api/op/) individually or via the entire namespace.
+Algorand TypeScript allows you to express [every op code the AVM has available](https://dev.algorand.co/reference/algorand-teal/opcodes/), excluding those that manipulate the stack or control execution, as these would interfere with the compiler. These are all exported from the ops module. It is possible to import [ops module](https://algorandfoundation.github.io/puya-ts/api/) individually or via the entire namespace.
 
 ```ts
 // Import op from module root

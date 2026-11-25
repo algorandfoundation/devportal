@@ -146,16 +146,6 @@ export default defineConfig({
             // TypeDoc code module refs in imported guides
             if (link.includes('/code/modules/')) return true;
 
-            // Subscriber docs — heavily cross-linked imported pages
-            if (
-              slug.startsWith('algokit/subscriber/') ||
-              slug.startsWith('docs/algokit-subscriber/')
-            )
-              return true;
-
-            // Unit-testing docs — references unimported sibling pages
-            if (slug.startsWith('algokit/unit-testing/')) return true;
-
             // All imported library docs under src/content/docs/docs/
             if (slug.startsWith('docs/')) return true;
 
@@ -174,16 +164,6 @@ export default defineConfig({
               label: 'Reference',
               description: 'Algorand Developer Portal - Reference Docs',
               paths: ['reference/**'],
-            },
-            {
-              label: 'Typescript - Reference',
-              description: 'Algorand Developer Portal - Typescript Reference Docs',
-              paths: ['docs/algorand-typescript/typescript/latest/api/**'],
-            },
-            {
-              label: 'Python - Reference',
-              description: 'Algorand Developer Portal - Python Reference Docs',
-              paths: ['docs/algorand-python/python/latest/api/**'],
             },
             {
               label: 'Typescript',
@@ -508,41 +488,7 @@ export default defineConfig({
                 },
               ],
             },
-            {
-              label: 'Unit Testing',
-              collapsed: true,
-              items: [
-                {
-                  label: 'TypeScript Unit Testing ',
-                  items: [
-                    { slug: 'algokit/unit-testing/typescript/overview' },
-                    { slug: 'algokit/unit-testing/typescript/concepts' },
-                    { slug: 'algokit/unit-testing/typescript/avm-types' },
-                    { slug: 'algokit/unit-testing/typescript/arc4-types' },
-                    { slug: 'algokit/unit-testing/typescript/transactions' },
-                    { slug: 'algokit/unit-testing/typescript/contract-testing' },
-                    { slug: 'algokit/unit-testing/typescript/signature-testing' },
-                    { slug: 'algokit/unit-testing/typescript/state-management' },
-                    { slug: 'algokit/unit-testing/typescript/opcodes' },
-                  ],
-                },
-                {
-                  label: 'Python Unit Testing',
-                  items: [
-                    { slug: 'algokit/unit-testing/python/overview' },
-                    { slug: 'algokit/unit-testing/python/concepts' },
-                    { slug: 'algokit/unit-testing/python/avm-types' },
-                    { slug: 'algokit/unit-testing/python/arc4-types' },
-                    { slug: 'algokit/unit-testing/python/transactions' },
-                    { slug: 'algokit/unit-testing/python/contract-testing' },
-                    { slug: 'algokit/unit-testing/python/signature-testing' },
-                    { slug: 'algokit/unit-testing/python/state-management' },
-                    { slug: 'algokit/unit-testing/python/subroutines' },
-                    { slug: 'algokit/unit-testing/python/opcodes' },
-                  ],
-                },
-              ],
-            },
+            { slug: 'algokit/unit-testing' },
             {
               label: 'Deployment',
               collapsed: true,
@@ -566,21 +512,12 @@ export default defineConfig({
               collapsed: true,
               items: [
                 {
+                  slug: 'docs/algokit-subscriber/typescript/latest',
                   label: 'Subscriber TypeScript',
-                  items: [
-                    { slug: 'algokit/subscriber/typescript/overview' },
-                    { slug: 'algokit/subscriber/typescript/subscriber' },
-                    { slug: 'algokit/subscriber/typescript/subscriptions' },
-                    // { slug: 'algokit/subscriber/typescript/v3-migration' }, // content not in source repo
-                  ],
                 },
                 {
+                  slug: 'docs/algokit-subscriber/python/latest',
                   label: 'Subscriber Python',
-                  items: [
-                    { slug: 'algokit/subscriber/python/overview' },
-                    { slug: 'algokit/subscriber/python/subscriber' },
-                    { slug: 'algokit/subscriber/python/subscriptions' },
-                  ],
                 },
               ],
             },

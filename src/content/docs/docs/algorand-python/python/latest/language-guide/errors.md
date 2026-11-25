@@ -26,17 +26,17 @@ The (optional) string value provided with an assertion, if provided, will be add
 ## Explicit failure
 
 For scenarios where you need to fail a contract explicitly, you can use
-the [`op.err()`](/docs/algorand-python/python/latest/api/algopy/algopyop/#err) operation. This operation causes the TEAL program to immediately
+the [`op.err()`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) operation. This operation causes the TEAL program to immediately
 and unconditionally fail.
 
-Alternatively [`op.exit(0)`](/docs/algorand-python/python/latest/api/algopy/algopyop/#exit) will achieve the same result. A non-zero value will
+Alternatively [`op.exit(0)`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) will achieve the same result. A non-zero value will
 do the opposite and immediately succeed.
 
 ## Logged errors (ARC-65)
 
 For failure strings that live on-chain, Algorand Python provides
-[`logged_assert`](/docs/algorand-python/python/latest/api/algopy/algopy/#logged_assert) and
-[`logged_err`](/docs/algorand-python/python/latest/api/algopy/algopy/#logged_err). Before failing, they emit a log
+[`logged_assert`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) and
+[`logged_err`](https://algorandfoundation.github.io/puya/api/algopy/algopy/). Before failing, they emit a log
 entry in the [ARC-65](https://dev.algorand.co/arc-standards/arc-0065/)
 format `{prefix}:{error_code}` (or `{prefix}:{error_code}:{error_message}`), which
 can be parsed and surfaced to the caller without needing
