@@ -10,7 +10,7 @@ Algorand smart contracts can utilise [three different types of on-chain storage]
 
 Global or Application storage is a key/value store of `bytes` or `uint64` values stored against a smart contract application. The number of values used must be declared when the application is first created and will affect the [minimum balance requirement](https://dev.algorand.co/concepts/smart-contracts/costs-constraints/#mbr) for the application. For ARC4 contracts, this information is captured in the ARC32 and ARC56 specification files and automatically included in deployments.
 
-Global storage values are declared using the [GlobalState](/docs/algorand-typescript/typescript/latest/api/index/functions/globalstate/) function to create a [GlobalState](/docs/algorand-typescript/typescript/latest/api/index/type-aliases/globalstate/) proxy object. For grouping multiple values under a common key and content type, see [GlobalMap](#globalmap).
+Global storage values are declared using the [GlobalState](https://algorandfoundation.github.io/puya-ts/api/) function to create a [GlobalState](https://algorandfoundation.github.io/puya-ts/api/) proxy object. For grouping multiple values under a common key and content type, see [GlobalMap](#globalmap).
 
 ```ts
 import { GlobalState, Contract, uint64, bytes, Uint64, contract } from '@algorandfoundation/algorand-typescript'
@@ -160,7 +160,7 @@ class LocalMapDemo extends Contract {
 
 ## Box storage
 
-We provide two different types for accessing box storage: [Box](/docs/algorand-typescript/typescript/latest/api/) and [BoxMap](/docs/algorand-typescript/typescript/latest/api/). We also expose raw operations via the [AVM ops](/docs/algorand-typescript/typescript/latest/language-guide/ops/) module.
+We provide two different types for accessing box storage: [Box](https://algorandfoundation.github.io/puya-ts/api/) and [BoxMap](https://algorandfoundation.github.io/puya-ts/api/). We also expose raw operations via the [AVM ops](/docs/algorand-typescript/typescript/latest/language-guide/ops/) module.
 
 Before using box storage, be sure to familiarise yourself with the [requirements and restrictions](https://dev.algorand.co/concepts/smart-contracts/storage/box/) of the underlying API.
 

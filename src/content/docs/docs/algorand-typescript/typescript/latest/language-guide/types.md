@@ -288,7 +288,7 @@ function addToArray(x: ReferenceArray<uint64>) {
 }
 ```
 
-Reference arrays can be declared using the [ReferenceArray](/docs/algorand-typescript/typescript/latest/api/) type. This type makes use of [scratch space](https://dev.algorand.co/concepts/smart-contracts/languages/teal/#scratch-space-usage) as a heap in order to provide an array type with 'pass by reference' semantics. It is currently limited to fixed size item types.
+Reference arrays can be declared using the [ReferenceArray](https://algorandfoundation.github.io/puya-ts/api/) type. This type makes use of [scratch space](https://dev.algorand.co/concepts/smart-contracts/languages/teal/#scratch-space-usage) as a heap in order to provide an array type with 'pass by reference' semantics. It is currently limited to fixed size item types.
 
 ### Tuples
 

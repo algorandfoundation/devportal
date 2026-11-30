@@ -24,7 +24,7 @@ This is represented in Algorand Python by either:
 
 1. Assigning any [Algorand Python typed](/docs/algorand-python/python/latest/language-guide/types/) value to an instance variable (e.g. `self.value = UInt64(3)`).
     - Use this approach if you just require a terse API for getting and setting a state value
-2. Using an instance of `GlobalState`, which gives [some extra features](/docs/algorand-python/python/latest/api/algopy/algopy/#class-globalstate) to understand
+2. Using an instance of `GlobalState`, which gives [some extra features](https://algorandfoundation.github.io/puya/api/algopy/algopy/) to understand
    and control the value and the metadata of it (which propagates to the ARC-32/ARC-56 app spec file)
     - Use this approach if you need to:
         - Omit a default/initial value
@@ -53,7 +53,7 @@ These values can be assigned anywhere you have access to `self` i.e. any instanc
 global storage is automatically included in the ARC-32/ARC-56 app spec file and thus will automatically appear within
 any [generated typed clients](https://algorandfoundation.github.io/algokit-cli/features/generate/#1-typed-clients).
 
-[`GlobalMap`](/docs/algorand-python/python/latest/api/algopy/algopy/#class-globalmap) is similar to `GlobalState`, but allows for grouping a set of global state values with a common key and content type.
+[`GlobalMap`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) is similar to `GlobalState`, but allows for grouping a set of global state values with a common key and content type.
 A custom `key_prefix` can optionally be provided, with the default being to use the member variable name as the prefix.
 The final state key is the combination of `key_prefix + key`.
 
@@ -117,7 +117,7 @@ value = state.value
 Local storage is state that is stored against the contract instance for a specific account and can be retrieved
 by key and account address. There are [AVM limits to the amount of local storage that can be allocated to a contract](https://dev.algorand.co/concepts/smart-contracts/storage/overview/#local-storage).
 
-This is represented in Algorand Python by using an instance of [`LocalState`](/docs/algorand-python/python/latest/api/algopy/algopy/#class-localstate).
+This is represented in Algorand Python by using an instance of [`LocalState`](https://algorandfoundation.github.io/puya/api/algopy/algopy/).
 
 For example:
 
@@ -153,7 +153,7 @@ These values can be assigned anywhere you have access to `self` i.e. any instanc
 local storage is automatically included in the ARC-32/ARC-56 app spec file and thus will automatically appear within
 any [generated typed clients](https://github.com/algorandfoundation/algokit-cli/blob/main/docs/features/generate.md#1-typed-clients).
 
-[`LocalMap`](/docs/algorand-python/python/latest/api/algopy/algopy/#class-localmap) is similar to `LocalState`, but allows for grouping a set of local state values with a common key and content type.
+[`LocalMap`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) is similar to `LocalState`, but allows for grouping a set of local state values with a common key and content type.
 A custom `key_prefix` can optionally be provided, with the default being to use the member variable name as the prefix.
 The final state key is the combination of `key_prefix + key`. All access requires both an account reference and a key.
 
@@ -214,7 +214,7 @@ value = state[account]
 
 ## Box storage
 
-We provide two different types for accessing box storage: [Box](/docs/algorand-python/python/latest/api/algopy/algopy/#class-box), and [BoxMap](/docs/algorand-python/python/latest/api/algopy/algopy/#class-boxmap). We also expose raw operations via the [AVM ops](/docs/algorand-python/python/latest/language-guide/ops/) module.
+We provide two different types for accessing box storage: [Box](https://algorandfoundation.github.io/puya/api/algopy/algopy/), and [BoxMap](https://algorandfoundation.github.io/puya/api/algopy/algopy/). We also expose raw operations via the [AVM ops](/docs/algorand-python/python/latest/language-guide/ops/) module.
 
 Before using box storage, be sure to familiarise yourself with the [requirements and restrictions](https://dev.algorand.co/concepts/smart-contracts/storage/overview/#boxes) of the underlying API.
 

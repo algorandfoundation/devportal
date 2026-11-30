@@ -180,6 +180,8 @@ Documentation is imported from external GitHub repositories using `@algorandfoun
 
 `GITHUB_TOKEN` is optional for a local import (the sources are public), but without it GitHub allows only 60 API requests per hour.
 
+Generated API reference is not imported for libraries whose own docs site documents the same release (`apiReferenceUrl` in the library's import config); the sidebar links out to that site instead.
+
 Imported files under `src/content/docs/docs/` and `src/content/docs/arc-standards/` are overwritten by the next import and are not formatted by Prettier. Fix them in the source repository, not here.
 
 The daily `import-docs.yml` workflow keeps these docs current. The weekly `check-freshness.yml` workflow fails when imported docs or the TEAL opcode dataset are behind upstream, so a stalled import is noticed.

@@ -169,8 +169,8 @@ PuyaPy compiler for compiling Algorand Python to TEAL
 
 ### Defining template values
 
-[Template Variables](/docs/algorand-python/python/latest/api/algopy/algopy/#templatevar), can be replaced with literal values during compilation to bytecode using the `--template-var` option.
-Additionally, Algorand Python functions that create AVM bytecode, such as [compile_contract](/docs/algorand-python/python/latest/api/algopy/algopy/#compile_contract) and [compile_logicsig](/docs/algorand-python/python/latest/api/algopy/algopy/#compile_logicsig), can also provide the specified values.
+[Template Variables](https://algorandfoundation.github.io/puya/api/algopy/algopy/), can be replaced with literal values during compilation to bytecode using the `--template-var` option.
+Additionally, Algorand Python functions that create AVM bytecode, such as [compile_contract](https://algorandfoundation.github.io/puya/api/algopy/algopy/) and [compile_logicsig](https://algorandfoundation.github.io/puya/api/algopy/algopy/), can also provide the specified values.
 
 #### Examples of Variable Definitions
 
@@ -178,9 +178,9 @@ The table below illustrates how different variables and values can be defined:
 
 | Variable Type            | Example Algorand Python                   | Value definition example |
 | ------------------------ | ----------------------------------------- | ------------------------ |
-| [UInt64](/docs/algorand-python/python/latest/api/algopy/algopy/#class-uint64) | `algopy.TemplateVar[UInt64](/docs/algorand-python/python/latest/compiler/"some_int"/)`  | `SOME_INT=1234`          |
-| [Bytes](/docs/algorand-python/python/latest/api/algopy/algopy/#class-bytes)   | `algopy.TemplateVar[Bytes](/docs/algorand-python/python/latest/compiler/"some_bytes"/)` | `SOME_BYTES=0x1A2B`      |
-| [String](/docs/algorand-python/python/latest/api/algopy/algopy/#class-string) | `algopy.TemplateVar[String](/docs/algorand-python/python/latest/compiler/"some_str"/)`  | `SOME_STR="hello"`       |
+| [UInt64](https://algorandfoundation.github.io/puya/api/algopy/algopy/) | `algopy.TemplateVar[UInt64](/docs/algorand-python/python/latest/compiler/"some_int"/)`  | `SOME_INT=1234`          |
+| [Bytes](https://algorandfoundation.github.io/puya/api/algopy/algopy/)   | `algopy.TemplateVar[Bytes](/docs/algorand-python/python/latest/compiler/"some_bytes"/)` | `SOME_BYTES=0x1A2B`      |
+| [String](https://algorandfoundation.github.io/puya/api/algopy/algopy/) | `algopy.TemplateVar[String](/docs/algorand-python/python/latest/compiler/"some_str"/)`  | `SOME_STR="hello"`       |
 
 All template values specified via the command line are prefixed with "TMPL\_" by default.
 The default prefix can be modified using the `--template-vars-prefix` option.

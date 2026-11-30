@@ -27,6 +27,10 @@ export const config: LibraryImportConfig = {
       versions: [{ slug: 'latest', label: 'Latest' }],
       owner: 'algorandfoundation',
       repo: 'algokit-utils-ts',
+      // No apiReferenceUrl: the library's docs site is built from a branch
+      // carrying the unreleased v10, so it does not match the stable release
+      // imported here. The API reference is imported from the release bundle
+      // instead. Set apiReferenceUrl once the site documents the stable line.
       postImportTransforms: [
         {
           pattern: '**/*.{md,mdx}',
@@ -40,6 +44,7 @@ export const config: LibraryImportConfig = {
       versions: [{ slug: 'latest', label: 'Latest' }],
       owner: 'algorandfoundation',
       repo: 'algokit-utils-py',
+      apiReferenceUrl: 'https://algorandfoundation.github.io/algokit-utils-py/api/algokit_utils/',
       postImportTransforms: [
         {
           pattern: '**/*.{md,mdx}',

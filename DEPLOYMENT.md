@@ -79,6 +79,17 @@ those, with the date of the downloaded release asset, into the committed
 upstream build each library's docs came from, and `pnpm run check:freshness`
 reads it.
 
+#### API reference
+
+A library's generated API reference (TypeDoc, Sphinx) is not imported when its
+import config sets `apiReferenceUrl`. The `api/` tree is dropped, the sidebar
+gets one external link, and links into `api/` are rewritten to that URL. Old
+portal URLs are redirected in `public/_redirects`.
+
+Only set `apiReferenceUrl` when the library's own docs site documents the same
+release line the portal imports. If the site documents an unreleased version,
+leave it unset so the API reference keeps coming from the release bundle.
+
 ## Import Command
 
 The full import entry point is:

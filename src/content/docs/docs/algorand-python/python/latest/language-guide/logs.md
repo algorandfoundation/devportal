@@ -3,7 +3,7 @@ title: Logging
 description: Logging output from Algorand Python smart contracts
 ---
 
-Algorand Python provides a [`log` method](/docs/algorand-python/python/latest/api/algopy/algopy/#log) that allows you to emit debugging and event information as well as return values from your contracts to the caller.
+Algorand Python provides a [`log` method](https://algorandfoundation.github.io/puya/api/algopy/algopy/) that allows you to emit debugging and event information as well as return values from your contracts to the caller.
 
 This `log` method is a superset of the [AVM `log` method](/docs/algorand-python/python/latest/language-guide/ops/) that adds extra functionality:
 
@@ -16,7 +16,7 @@ This `log` method is a superset of the [AVM `log` method](/docs/algorand-python/
     - `str` literals / module variables (encoded as UTF-8)
     - `bytes` literals / module variables (encoded as is)
     - `Bytes` values (encoded as is)
-    - `BytesBacked` values, which includes [`String`](/docs/algorand-python/python/latest/api/algopy/algopy/#class-string), [`BigUInt`](/docs/algorand-python/python/latest/api/algopy/algopy/#class-biguint), [`Account`](/docs/algorand-python/python/latest/api/algopy/algopy/#class-account) and all of the [ARC-4 types](/docs/algorand-python/python/latest/api/algopy/algopyarc4/) (encoded as their underlying bytes values)
+    - `BytesBacked` values, which includes [`String`](https://algorandfoundation.github.io/puya/api/algopy/algopy/), [`BigUInt`](https://algorandfoundation.github.io/puya/api/algopy/algopy/), [`Account`](https://algorandfoundation.github.io/puya/api/algopy/algopy/) and all of the [ARC-4 types](https://algorandfoundation.github.io/puya/api/algopy/algopy/) (encoded as their underlying bytes values)
 
 Logged values are [available to the calling client](https://dev.algorand.co/reference/rest-api/algod/#pendingtransactionresponse) and attached to the transaction record stored on the blockchain ledger.
 
