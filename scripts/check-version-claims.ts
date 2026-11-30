@@ -14,12 +14,18 @@
  *
  * Existing accepted cases live in scripts/version-claims-baseline.json, so the
  * check only fails on NEW claims. To accept one deliberately, either add an
- * inline marker on the same line or the line above:
+ * inline marker on the line above the claim or on any line it spans:
  *
  *     {/* version-claim-ok: historical, the v42 upgrade shipped in v5.0.0 *\/}
  *     <!-- version-claim-ok: reason -->
  *
  * or run `pnpm run check:version-claims:update` and commit the baseline.
+ *
+ * Claims are matched across soft line breaks: the lines of a Markdown
+ * paragraph (or blockquote, or list item) are joined before matching, and a
+ * finding is reported at the line where the claim starts. Headings, table
+ * rows, JSX lines, code-block lines and frontmatter are matched one line at a
+ * time, so unrelated lines are never joined.
  *
  * Run: pnpm run check:version-claims
  */
@@ -53,6 +59,8 @@ const EXCLUDED = [
 const MONTHS =
   'January|February|March|April|May|June|July|August|September|October|November|December';
 const ORGS = 'algorand|algorandfoundation';
+/** Rest of a version-tag ref, up to the end of that URL segment. */
+const URL_REF_END = `[\\w.+-]*(?=[/#?)\\]\\s"'>]|$)`;
 
 export interface Rule {
   id: string;
@@ -69,14 +77,17 @@ export const RULES: Rule[] = [
   },
   {
     id: 'currently-number',
-    pattern: /\bcurrently\s+(?:(?:is|at|set to|the last|around|about)\s+)?v?\d/i,
+    pattern:
+      /\bcurrently\s+(?:(?:is|at|set to|the last|around|about)\s+)?v?\d/i,
     advice:
       'A value that is "currently N" will change. Link to the source of truth, or state which protocol/release version the value belongs to.',
   },
   {
     id: 'dated-claim',
+    // Only "as of <month> [day,] <year>": "introduced in March 2024" is
+    // permanent history and must not be flagged.
     pattern: new RegExp(
-      `\\b(?:as of|in)\\s+(?:${MONTHS})\\s+\\d{4}\\b|\\bat the time of writing\\b`,
+      `\\bas of\\s+(?:${MONTHS})(?:\\s+\\d{1,2},?)?\\s+\\d{4}\\b|\\bat the time of writing\\b`,
       'i',
     ),
     advice:
@@ -92,9 +103,23 @@ export const RULES: Rule[] = [
       'Link to /releases/latest (or /releases) rather than one release tag, unless the page is about that specific release.',
   },
   {
-    id: 'pinned-commit-link',
+    id: 'pinned-tag-link',
+    // A source link pinned to a version tag, e.g. blob/v5.0.0-stable/... or
+    // raw.githubusercontent.com/.../refs/tags/v2.8.0/... Branch refs such as
+    // main and rel/stable do not start with a version number and pass.
     pattern: new RegExp(
-      `(?:github\\.com/(?:${ORGS})/[\\w.-]+/(?:blob|tree)|raw\\.githubusercontent\\.com/(?:${ORGS})/[\\w.-]+)/[0-9a-f]{7,40}/`,
+      `(?:github\\.com/(?:${ORGS})/[\\w.-]+/(?:blob|tree)/|raw\\.githubusercontent\\.com/(?:${ORGS})/[\\w.-]+/(?:refs/tags/)?)v?\\d+\\.\\d+${URL_REF_END}`,
+      'i',
+    ),
+    advice:
+      'Link to a branch (e.g. main, rel/stable) rather than a release tag, so the link follows the code.',
+  },
+  {
+    id: 'pinned-commit-link',
+    // The SHA may end the URL (a repository-root permalink) or be followed by
+    // a path, anchor or query.
+    pattern: new RegExp(
+      `(?:github\\.com/(?:${ORGS})/[\\w.-]+/(?:blob|tree)|raw\\.githubusercontent\\.com/(?:${ORGS})/[\\w.-]+)/[0-9a-f]{7,40}(?=[/#?)\\]\\s"'>]|$)`,
       'i',
     ),
     advice:
@@ -118,28 +143,132 @@ export interface BaselineEntry {
 
 const normalize = (line: string) => line.trim().replace(/\s+/g, ' ');
 
+/**
+ * A run of source lines that Markdown renders as one block of text, so a
+ * claim can wrap across them. `text` is the lines' content joined with
+ * spaces; `starts[i]` is where line `first + i` begins in `text`.
+ */
+interface Block {
+  first: number;
+  text: string;
+  starts: number[];
+}
+
+const FENCE = /^(```|~~~)/;
+/** Lines matched on their own: headings, tables, JSX, MDX expressions, imports. */
+const STANDALONE = /^(#|\||<|\{|import\s|export\s)/;
+/**
+ * A list item that starts a new block even mid-paragraph. As in CommonMark, a
+ * numbered item only interrupts a paragraph when it is numbered 1, so a wrapped
+ * line that happens to start with "1000) " stays part of its sentence.
+ */
+const LIST_ITEM = /^([-*+]|1[.)])\s/;
+
+/** Split a file into blocks of lines that are matched together. Pure. */
+export function toBlocks(lines: string[]): Block[] {
+  const blocks: Block[] = [];
+  let current: (Block & { quote: boolean }) | null = null;
+
+  const flush = () => {
+    if (current)
+      blocks.push({
+        first: current.first,
+        text: current.text,
+        starts: current.starts,
+      });
+    current = null;
+  };
+  const single = (idx: number, content: string) => {
+    flush();
+    blocks.push({ first: idx, text: content, starts: [0] });
+  };
+
+  // Frontmatter: each line on its own.
+  let i = 0;
+  if (lines[0]?.trim() === '---') {
+    const end = lines.findIndex((l, n) => n > 0 && l.trim() === '---');
+    const last = end === -1 ? lines.length - 1 : end;
+    for (; i <= last; i++) single(i, lines[i].trim());
+  }
+
+  let inFence = false;
+  for (; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    const quote = trimmed.startsWith('>');
+    const content = trimmed.replace(/^(>\s?)+/, '').trim();
+
+    if (FENCE.test(content)) {
+      inFence = !inFence;
+      single(i, content);
+      continue;
+    }
+    if (inFence || STANDALONE.test(content)) {
+      single(i, content);
+      continue;
+    }
+    if (content === '') {
+      flush();
+      continue;
+    }
+    if (!current || LIST_ITEM.test(content) || current.quote !== quote) {
+      flush();
+      current = { first: i, text: content, starts: [0], quote };
+      continue;
+    }
+    current.starts.push(current.text.length + 1);
+    current.text += ` ${content}`;
+  }
+  flush();
+  return blocks;
+}
+
+/** Index (within the block) of the line containing `offset`. */
+const lineAt = (block: Block, offset: number) => {
+  let n = 0;
+  while (n + 1 < block.starts.length && block.starts[n + 1] <= offset) n++;
+  return n;
+};
+
 /** Find version claims in one file's content. Pure: no I/O. */
 export function scanContent(file: string, content: string): Finding[] {
   const lines = content.split(/\r?\n/);
   const findings: Finding[] = [];
+  const seen = new Set<string>();
 
-  lines.forEach((line, idx) => {
-    if (line.includes(OPT_OUT_MARKER)) return;
-    if (idx > 0 && lines[idx - 1].includes(OPT_OUT_MARKER)) return;
-
+  for (const block of toBlocks(lines)) {
     for (const rule of RULES) {
-      if (rule.pattern.test(line)) {
+      const global = new RegExp(
+        rule.pattern.source,
+        `${rule.pattern.flags.replace('g', '')}g`,
+      );
+      for (const match of block.text.matchAll(global)) {
+        const startLine = block.first + lineAt(block, match.index);
+        const endLine =
+          block.first +
+          lineAt(block, match.index + Math.max(match[0].length - 1, 0));
+
+        // Opt-out: on the line above the claim or on any line it spans.
+        const optedOut = lines
+          .slice(Math.max(startLine - 1, 0), endLine + 1)
+          .some(l => l.includes(OPT_OUT_MARKER));
+        if (optedOut) continue;
+
+        // One finding per rule per claim span, however many matches it holds.
+        const key = `${rule.id}:${startLine}:${endLine}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
         findings.push({
           file,
-          line: idx + 1,
+          line: startLine + 1,
           rule: rule.id,
-          text: normalize(line),
+          text: normalize(lines.slice(startLine, endLine + 1).join(' ')),
         });
       }
     }
-  });
+  }
 
-  return findings;
+  return findings.sort((a, b) => a.line - b.line);
 }
 
 const keyOf = (e: BaselineEntry) => `${e.file}\u0000${e.rule}\u0000${e.text}`;
@@ -205,7 +334,9 @@ function main(): void {
       text,
     }));
     writeFileSync(BASELINE_PATH, `${JSON.stringify(baseline, null, 2)}\n`);
-    console.log(`Wrote ${baseline.length} accepted claim(s) to ${BASELINE_PATH}`);
+    console.log(
+      `Wrote ${baseline.length} accepted claim(s) to ${BASELINE_PATH}`,
+    );
     return;
   }
 
@@ -228,7 +359,9 @@ function main(): void {
     return;
   }
 
-  console.error(`\n${fresh.length} new version claim(s) in hand-written docs:\n`);
+  console.error(
+    `\n${fresh.length} new version claim(s) in hand-written docs:\n`,
+  );
   for (const f of fresh) {
     const rule = RULES.find(r => r.id === f.rule)!;
     console.error(`${f.file}:${f.line}  [${f.rule}]`);
