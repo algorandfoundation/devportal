@@ -6,10 +6,15 @@
  * Source of truth is the go-algorand `master` branch, so the docs list every
  * opcode as soon as it lands — including opcodes for an AVM version that is not
  * yet in a live network release. To let the page hide those by default, the
- * script also resolves the latest *stable release* and records the highest AVM
- * version that release ships as `LatestReleasedVersion`. The page's version
- * filter defaults to that version, so opcodes with a higher `IntroducedVersion`
- * are hidden until the reader opts in by widening the filter.
+ * script also resolves the latest *stable release* and records, as
+ * `LatestReleasedVersion`, the AVM version that release's current consensus
+ * protocol enables (see released-avm-version.ts). The page's version filter
+ * defaults to that version, so opcodes with a higher `IntroducedVersion` are
+ * hidden until the reader opts in by widening the filter.
+ *
+ * Not the highest langspec in the release: a release can bundle the langspec
+ * for a version only the experimental ConsensusFuture enables (v5.1.1-stable
+ * ships langspec_v14.json while its production protocols stay on AVM v13).
  *
  * This is a *content* step, not a build step: it changes committed source and
  * must never mutate files inside `prebuild`/`predev`. Use `--check` there
@@ -32,6 +37,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { render } from './generate-opcode-list';
+import { releasedAvmVersion } from './released-avm-version';
 
 const DATA_PATH = resolve('src/content/docs/reference/algorand-teal/opcodes.json');
 const LOGIC_DIR = 'data/transactions/logic';
@@ -157,10 +163,31 @@ async function latestReleaseTag(): Promise<string> {
   return tag_name;
 }
 
-/** Highest AVM version shipped in the latest stable release (the "live" version). */
+async function fetchGoAlgorandFile(ref: string, path: string): Promise<string> {
+  const url = `https://raw.githubusercontent.com/algorand/go-algorand/${ref}/${path}`;
+  const res = await fetchWithTimeout(url);
+  if (!res.ok) throw new Error(`Failed to fetch ${url}: HTTP ${res.status} ${res.statusText}`);
+  return res.text();
+}
+
+/**
+ * AVM version the latest stable release puts into production: the
+ * LogicSigVersion of its current consensus protocol, not the highest langspec
+ * it bundles.
+ */
 async function latestReleasedVersion(masterVersion: number): Promise<number> {
   const tag = await latestReleaseTag();
-  return highestVersionAtOrBelow(tag, masterVersion);
+  const [protocolSource, configSource] = await Promise.all([
+    fetchGoAlgorandFile(tag, 'protocol/consensus.go'),
+    fetchGoAlgorandFile(tag, 'config/consensus.go'),
+  ]);
+  const released = releasedAvmVersion(protocolSource, configSource);
+  if (released > masterVersion) {
+    throw new Error(
+      `${tag} enables AVM v${released}, but the newest langspec on the dataset ref is v${masterVersion}.`,
+    );
+  }
+  return released;
 }
 
 async function readCurrent() {
