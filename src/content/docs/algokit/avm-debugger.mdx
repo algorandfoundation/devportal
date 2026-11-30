@@ -64,7 +64,7 @@ Replace the content of `contract.py` with the code below.
 
 Then write the deployment script in the contract's `deploy_config.py` so that deploying the app also plays a game, which produces the transaction traces you will debug. The script needs to:
 
-1. Deploy the app with `deploy` on the generated `TicTacToeFactory`. It returns a `TicTacToeClient` connected to the deployed app. The client itself cannot create or deploy an app.
+1. Deploy the app with `deploy` on the generated `TicTacToeFactory`. It returns a pair: a `TicTacToeClient` connected to the deployed app, and the deployment result. Unpack it, for example `app_client, _ = factory.deploy()`, and use `app_client` for the calls below. The client itself cannot create or deploy an app.
 2. Fund the app account with its [base minimum balance](/concepts/accounts/overview/#minimum-balance), for example with the client's [`fund_app_account`](/docs/algokit-utils/python/latest/concepts/building/app-client/#funding-the-app-account). `new_game` checks that its payment covers exactly the [minimum balance increase for the game box](/concepts/smart-contracts/storage/box/#minimum-balance-requirement-for-boxes), so the base amount has to be paid separately.
 3. Create and fund two accounts, a host and a guest.
 4. Call `new_game` as the host and `join` as the guest, both with the `OptIn` on-complete action. Pass `new_game` the payment for the game box. Opting in creates each player's local state, which `move` updates when the game ends.
