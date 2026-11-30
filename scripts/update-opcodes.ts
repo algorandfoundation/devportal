@@ -181,13 +181,10 @@ async function latestReleasedVersion(masterVersion: number): Promise<number> {
     fetchGoAlgorandFile(tag, 'protocol/consensus.go'),
     fetchGoAlgorandFile(tag, 'config/consensus.go'),
   ]);
-  const released = releasedAvmVersion(protocolSource, configSource);
-  if (released > masterVersion) {
-    throw new Error(
-      `${tag} enables AVM v${released}, but the newest langspec on the dataset ref is v${masterVersion}.`,
-    );
-  }
-  return released;
+  // Capped at the dataset's own version: with an older `--ref`, the dataset
+  // stops below what the latest release enables, and every opcode it has is
+  // released, so the filter should default to showing all of them.
+  return Math.min(releasedAvmVersion(protocolSource, configSource), masterVersion);
 }
 
 async function readCurrent() {
