@@ -33,7 +33,7 @@ The amount to send as the smallest divisible unit value
 
 Defined in: [src/types/transfer.ts:62](https://github.com/algorandfoundation/algokit-utils-ts/blob/main/src/types/transfer.ts#L62)
 
-The asset id that will be transferred
+The asset id that will be transfered
 
 ***
 

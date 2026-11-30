@@ -6,18 +6,21 @@
  * script compares what was last imported with what upstream now publishes:
  *
  * 1. Release bundles (library docs). imports/import-manifest.json records the
- *    release asset each variant was imported from; its date is compared with
- *    the asset currently attached to the same release.
+ *    release each variant was imported from; it is compared with the
+ *    library's latest stable release.
  * 2. Branch imports (ARC standards, NodeKit, Algorand Python).
  *    .github-import-state.json records the upstream commit last imported; it
  *    is compared with the head of the tracked branch.
  *
- * Upstream moves all the time (library docs are rebuilt nightly), so a source
- * is only reported once its last import is more than GRACE_DAYS old. With the
- * daily import working, nothing is ever that far behind.
+ * A source is only reported once it has been behind for more than GRACE_DAYS.
+ * With the daily import working, nothing is ever that far behind.
  *
- * Exit code: 0 when everything is current, 1 when a source is behind, has
- * never been imported, or could not be checked.
+ * A library whose latest stable release has no docs bundle is listed as a
+ * notice, not a failure: there is nothing to import until upstream cuts a
+ * release with the publish action in place.
+ *
+ * Exit code: 0 when everything is current (notices included), 1 when a source
+ * is behind, has never been imported, or could not be checked.
  *
  * Run: pnpm run check:freshness
  */
@@ -27,7 +30,11 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { LIBRARY_CONFIGS, REMOTE_CONTENT } from '../imports/configs/index.js';
-import { manifestKey, readImportManifest } from '../imports/manifest.js';
+import {
+  ROLLING_RELEASE_TAG,
+  manifestKey,
+  readImportManifest,
+} from '../imports/manifest.js';
 import type { ImportManifest } from '../imports/manifest.js';
 import { isArtifactVariant } from '../imports/types.js';
 
@@ -40,70 +47,83 @@ export const GRACE_DAYS = 7;
 export interface Variant {
   key: string;
   repo: string;
-  /** GitHub release the docs bundle is published to. */
-  releaseTag: string;
+}
+
+/** The parts of a GitHub release this check needs. */
+export interface LatestRelease {
+  tag: string;
+  publishedAt: string;
+  hasDocsBundle: boolean;
 }
 
 export interface Finding {
   key: string;
   repo: string;
-  level: 'ok' | 'stale';
+  level: 'ok' | 'notice' | 'stale';
   message: string;
 }
 
 const ageInDays = (iso: string, now: Date) =>
   (now.getTime() - new Date(iso).getTime()) / 86_400_000;
 
-/** Every release-bundle variant the portal imports. */
+/** Every release-bundle variant that follows the latest stable release. */
 export function listVariants(): Variant[] {
   return LIBRARY_CONFIGS.flatMap(lib =>
     lib.variants.filter(isArtifactVariant).flatMap(variant =>
-      variant.versions.map(version => ({
-        key: manifestKey(lib.metadata.slug, variant.language, version.slug),
-        repo: `${variant.owner}/${variant.repo}`,
-        // Same mapping as scripts/import-release-docs.ts
-        releaseTag: version.slug === 'latest' ? 'docs-latest' : version.slug,
-      })),
+      variant.versions
+        // Only `latest` floats; explicitly pinned versions cannot go stale.
+        .filter(version => version.slug === 'latest')
+        .map(version => ({
+          key: manifestKey(lib.metadata.slug, variant.language, version.slug),
+          repo: `${variant.owner}/${variant.repo}`,
+        })),
     ),
   );
 }
 
-/**
- * Decide the state of one release-bundle variant, given the date of the docs
- * bundle currently attached to its upstream release. Pure: no I/O.
- */
+/** Decide the state of one release-bundle variant. Pure: no I/O. */
 export function evaluate(
   variant: Variant,
   manifest: ImportManifest,
-  upstreamAssetUpdatedAt: string,
+  latest: LatestRelease,
   now: Date = new Date(),
 ): Finding {
   const entry = manifest[variant.key];
   const base = { key: variant.key, repo: variant.repo };
+  const shown = !entry
+    ? 'no import record'
+    : entry.releaseTag === ROLLING_RELEASE_TAG
+      ? `an unreleased build imported ${entry.importedAt.slice(0, 10)}`
+      : entry.releaseTag;
 
+  if (!latest.hasDocsBundle) {
+    return {
+      ...base,
+      level: 'notice',
+      message: `latest stable release ${latest.tag} has no ${ASSET_NAME}, so it cannot be imported (portal shows ${shown})`,
+    };
+  }
   if (!entry) {
     return {
       ...base,
       level: 'stale',
-      message: `no import record; upstream bundle is dated ${upstreamAssetUpdatedAt.slice(0, 10)}`,
+      message: `no import record; latest stable release is ${latest.tag}`,
     };
   }
-
-  const imported = entry.importedAt.slice(0, 10);
-  if (entry.assetUpdatedAt === upstreamAssetUpdatedAt) {
-    return { ...base, level: 'ok', message: `up to date (imported ${imported})` };
+  if (entry.releaseTag === latest.tag) {
+    return { ...base, level: 'ok', message: `up to date at ${latest.tag}` };
   }
-  if (ageInDays(entry.importedAt, now) <= GRACE_DAYS) {
+  if (ageInDays(latest.publishedAt, now) <= GRACE_DAYS) {
     return {
       ...base,
       level: 'ok',
-      message: `upstream has rebuilt since the import on ${imported} (within ${GRACE_DAYS} days)`,
+      message: `${latest.tag} was released within ${GRACE_DAYS} days (portal shows ${shown})`,
     };
   }
   return {
     ...base,
     level: 'stale',
-    message: `upstream bundle is dated ${upstreamAssetUpdatedAt.slice(0, 10)} but the last import was ${imported}`,
+    message: `portal shows ${shown}; latest stable release ${latest.tag} was published ${latest.publishedAt.slice(0, 10)}`,
   };
 }
 
@@ -174,14 +194,20 @@ async function githubJson<T>(path: string): Promise<T> {
   }
 }
 
-/** Date of the docs bundle currently attached to a release. */
-async function fetchAssetUpdatedAt(repo: string, tag: string): Promise<string> {
+async function fetchLatestRelease(repo: string): Promise<LatestRelease> {
   const body = await githubJson<{
-    assets?: Array<{ name: string; updated_at: string }>;
-  }>(`/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`);
-  const asset = (body.assets ?? []).find(a => a.name === ASSET_NAME);
-  if (!asset) throw new Error(`release '${tag}' has no ${ASSET_NAME}`);
-  return asset.updated_at;
+    tag_name?: string;
+    published_at?: string;
+    assets?: Array<{ name: string }>;
+  }>(`/repos/${repo}/releases/latest`);
+  if (!body.tag_name || !body.published_at) {
+    throw new Error('release has no tag_name or published_at');
+  }
+  return {
+    tag: body.tag_name,
+    publishedAt: body.published_at,
+    hasDocsBundle: (body.assets ?? []).some(a => a.name === ASSET_NAME),
+  };
 }
 
 async function fetchBranchHead(repo: string, ref: string): Promise<string> {
@@ -199,11 +225,8 @@ async function main(): Promise<void> {
 
   for (const variant of listVariants()) {
     try {
-      const updatedAt = await fetchAssetUpdatedAt(
-        variant.repo,
-        variant.releaseTag,
-      );
-      findings.push(evaluate(variant, manifest, updatedAt));
+      const latest = await fetchLatestRelease(variant.repo);
+      findings.push(evaluate(variant, manifest, latest));
     } catch (err) {
       errors.push(
         `${variant.repo}: ${err instanceof Error ? err.message : String(err)}`,
@@ -227,7 +250,7 @@ async function main(): Promise<void> {
     }
   }
 
-  const icon = { ok: '✓', stale: '✗' } as const;
+  const icon = { ok: '✓', notice: '•', stale: '✗' } as const;
   for (const f of findings) {
     console.log(`${icon[f.level]} ${f.key} (${f.repo}): ${f.message}`);
   }

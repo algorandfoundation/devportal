@@ -15,40 +15,55 @@ describe('evaluate (release bundles)', () => {
   const variant = {
     key: 'docs/mylib/typescript/latest',
     repo: 'algorandfoundation/mylib',
-    releaseTag: 'docs-latest',
   };
-  const OLD_BUILD = '2026-03-28T02:00:00Z';
-  const NEW_BUILD = '2026-11-23T02:00:00Z';
 
-  const importedOn = (importedAt: string): ImportManifest => ({
+  const importedFrom = (releaseTag: string): ImportManifest => ({
     [variant.key]: {
       repo: variant.repo,
-      releaseTag: 'docs-latest',
+      releaseTag,
       ref: null,
       builtAt: null,
-      assetUpdatedAt: OLD_BUILD,
-      importedAt,
+      assetUpdatedAt: '2026-03-28T02:00:00Z',
+      importedAt: '2026-03-29T00:00:00.000Z',
     },
   });
+  const release = (tag: string, publishedDaysAgo: number, hasDocsBundle = true) => ({
+    tag,
+    publishedAt: daysAgo(publishedDaysAgo),
+    hasDocsBundle,
+  });
 
-  it('is ok when the imported bundle is the one upstream still publishes', () => {
-    const f = evaluate(variant, importedOn(daysAgo(200)), OLD_BUILD, now);
+  it('is ok when the portal shows the latest stable release', () => {
+    const f = evaluate(variant, importedFrom('v2.0.0'), release('v2.0.0', 90), now);
     expect(f.level).toBe('ok');
   });
 
-  it('tolerates a nightly rebuild since a recent import', () => {
-    const f = evaluate(variant, importedOn(daysAgo(GRACE_DAYS - 1)), NEW_BUILD, now);
+  it('tolerates a release newer than the grace period allows the import to lag', () => {
+    const f = evaluate(variant, importedFrom('v1.9.0'), release('v2.0.0', GRACE_DAYS - 1), now);
     expect(f.level).toBe('ok');
   });
 
-  it('is stale when upstream has rebuilt and the import is older than the grace period', () => {
-    const f = evaluate(variant, importedOn(daysAgo(GRACE_DAYS + 1)), NEW_BUILD, now);
+  it('is stale when a release with a docs bundle is older than the grace period', () => {
+    const f = evaluate(variant, importedFrom('v1.9.0'), release('v2.0.0', GRACE_DAYS + 1), now);
     expect(f.level).toBe('stale');
-    expect(f.message).toContain('2026-11-23');
+    expect(f.message).toContain('v1.9.0');
+    expect(f.message).toContain('v2.0.0');
+  });
+
+  it('is stale when an unreleased build can now be replaced by a release', () => {
+    const f = evaluate(variant, importedFrom('docs-latest'), release('v2.0.0', 30), now);
+    expect(f.level).toBe('stale');
+    expect(f.message).toContain('unreleased build');
   });
 
   it('is stale when a variant has never been recorded', () => {
-    expect(evaluate(variant, {}, NEW_BUILD, now).level).toBe('stale');
+    expect(evaluate(variant, {}, release('v2.0.0', 30), now).level).toBe('stale');
+  });
+
+  it('is only a notice when the latest release has nothing to import', () => {
+    // Not actionable from this repo, so it must not fail the scheduled check.
+    const f = evaluate(variant, importedFrom('docs-latest'), release('v2.0.0', 300, false), now);
+    expect(f.level).toBe('notice');
   });
 });
 
@@ -76,12 +91,11 @@ describe('evaluateBranch (branch imports)', () => {
 });
 
 describe('listVariants', () => {
-  it('covers every release-bundle library, on the release the importer uses', () => {
+  it('covers every release-bundle library the portal imports', () => {
     const variants = listVariants();
-    expect(variants.map(v => v.repo)).toContain('algorandfoundation/algokit-utils-ts');
+    const repos = variants.map(v => v.repo);
+    expect(repos).toContain('algorandfoundation/algokit-utils-ts');
+    expect(repos).toContain('algorandfoundation/puya');
     expect(new Set(variants.map(v => v.key)).size).toBe(variants.length);
-    for (const v of variants.filter(v => v.key.endsWith('/latest'))) {
-      expect(v.releaseTag).toBe('docs-latest');
-    }
   });
 });

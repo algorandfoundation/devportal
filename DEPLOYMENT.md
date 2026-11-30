@@ -42,7 +42,6 @@ This is one step inside `pnpm run import:docs`.
 
 Current examples include:
 
-- `algorand-python`
 - `arc-standards`
 
 `nodekit` also uses this import path, but it is currently imported only as a
@@ -65,6 +64,7 @@ Current examples include:
 - `algokit-utils`
 - `algokit-cli`
 - `algokit-subscriber`
+- `algorand-python`
 - `algorand-typescript`
 
 The artifact is not a full repo archive. It is a docs bundle, typically containing:
@@ -110,9 +110,9 @@ An import source that fails makes the whole run fail.
 
 - `.github/workflows/check-freshness.yml`
 
-Runs weekly and fails when imported docs or the TEAL opcode dataset are more than a week behind upstream. It makes no changes. Its purpose is to make a stalled import visible: imported docs are committed, so nothing else notices when the import stops producing PRs.
+Runs weekly and fails when imported library docs are behind a stable release published more than a week ago, when a branch import is more than a week behind, or when the TEAL opcode dataset is behind go-algorand. It makes no changes. Its purpose is to make a stalled import visible: imported docs are committed, so nothing else notices when the import stops producing PRs.
 
-It cannot detect an upstream source that has itself stopped updating. `algorand-python` is imported from the `puya@devportal` branch, which has had no commits since November 2025.
+It cannot detect an upstream source that has itself stopped updating.
 
 That means imported docs are normally committed into this repo before deployment.
 
@@ -187,8 +187,12 @@ That means the portal only exposes `latest`.
 
 For artifact-based imports, mapping works like this:
 
-- version slug `latest` -> GitHub Release tag `docs-latest`
+- version slug `latest` -> the repo's latest **stable** release (GitHub's "latest release", which excludes pre-releases, so the rolling `docs-latest` build is not used)
 - any other version slug -> GitHub Release tag with the same name
+
+So the portal documents what users can install, not unreleased work on the default branch. The version selector shows the imported tag, for example "Latest (v9.2.2)".
+
+If the latest stable release has no `devportal-docs.tar.gz` (it was cut before the library adopted the publishing action), that library is skipped: it keeps its committed docs, labelled "Unreleased (main, <date>)", until a release ships a bundle. `pnpm run check:freshness` lists these as notices.
 
 If a library config were changed to:
 
@@ -199,7 +203,7 @@ versions: [
 ];
 ```
 
-then DevPortal would attempt to import and expose both `docs-latest` and `v8.0.3`.
+then DevPortal would import and expose both the latest stable release and `v8.0.3`.
 
 In practice, most libraries are currently configured as `latest` only.
 
@@ -208,8 +212,8 @@ In practice, most libraries are currently configured as `latest` only.
 `algokit-utils-ts` is an example of the artifact flow:
 
 - it has a `publish-devportal-docs.yml` workflow
-- it publishes a rolling `docs-latest` release
-- that release includes `devportal-docs.tar.gz`
+- it attaches `devportal-docs.tar.gz` to each version release (this is what the portal imports)
+- it also publishes a rolling `docs-latest` pre-release from the default branch (not imported)
 
 One piece of technical debt is easy to miss:
 

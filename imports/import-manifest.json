@@ -17,11 +17,11 @@
   },
   "docs/algokit-subscriber/typescript/latest": {
     "repo": "algorandfoundation/algokit-subscriber-ts",
-    "releaseTag": "docs-latest",
-    "ref": "3710d57ac335f121ff154240cea1070495861822",
-    "builtAt": "2026-09-23T15:04:03Z",
-    "assetUpdatedAt": "2026-09-23T15:04:04Z",
-    "importedAt": "2026-11-25T01:09:04.867Z"
+    "releaseTag": "v3.4.0",
+    "ref": "5224dc6529d8686fa1b3ffbc636733fba769ad23",
+    "builtAt": "2026-09-23T15:10:24Z",
+    "assetUpdatedAt": "2026-09-23T15:10:25Z",
+    "importedAt": "2026-11-25T03:19:41.491Z"
   },
   "docs/algokit-utils/python/latest": {
     "repo": "algorandfoundation/algokit-utils-py",
@@ -33,18 +33,26 @@
   },
   "docs/algokit-utils/typescript/latest": {
     "repo": "algorandfoundation/algokit-utils-ts",
-    "releaseTag": "docs-latest",
-    "ref": "6110ab468f909720dce0539036aa83e650c96a8b",
-    "builtAt": "2026-10-19T13:23:30Z",
-    "assetUpdatedAt": "2026-10-19T13:23:32Z",
-    "importedAt": "2026-11-25T01:09:02.462Z"
+    "releaseTag": "v9.2.2",
+    "ref": "c61f3c8c0284d843932692144a6d34b229c0382c",
+    "builtAt": "2026-09-03T19:27:47Z",
+    "assetUpdatedAt": "2026-09-03T19:27:49Z",
+    "importedAt": "2026-11-25T03:19:39.352Z"
+  },
+  "docs/algorand-python/python/latest": {
+    "repo": "algorandfoundation/puya",
+    "releaseTag": "v5.10.1",
+    "ref": "27751c364229ae3cd0334fe4071e61690b6879e4",
+    "builtAt": "2026-08-24T15:12:46Z",
+    "assetUpdatedAt": "2026-08-24T15:12:47Z",
+    "importedAt": "2026-11-25T03:19:40.235Z"
   },
   "docs/algorand-typescript/typescript/latest": {
     "repo": "algorandfoundation/puya-ts",
-    "releaseTag": "docs-latest",
-    "ref": "c023b7b3b77be0b8cae25c5be33628268984fabf",
-    "builtAt": "2026-10-27T21:23:12Z",
-    "assetUpdatedAt": "2026-10-27T21:23:14Z",
-    "importedAt": "2026-11-25T01:09:04.364Z"
+    "releaseTag": "v1.3.1",
+    "ref": "bea15e84738419b1f2e16b7b8a4144769c0b5e2f",
+    "builtAt": "2026-09-01T15:32:27Z",
+    "assetUpdatedAt": "2026-09-01T15:32:28Z",
+    "importedAt": "2026-11-25T03:19:40.947Z"
   }
 }
