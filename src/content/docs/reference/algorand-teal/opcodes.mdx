@@ -490,7 +490,7 @@ Opcodes such as `txn` and `global` take a field immediate: one byte that selects
     - **Size:** 2
     - **Availability:** v13
     - **Cost:** 1
-    - **Description:** X is the contents of box B of app A if B exists, else ''. Y is 1 if B exists, else 0.
+    - **Description:** X is the contents of box B of app A if B exists, else {"''"}. Y is 1 if B exists, else 0.
     - **Groups:** `Box Access`
 
     <span class="opcode-detail-caption">Notes</span>
@@ -1707,7 +1707,7 @@ At v2 it became allowed to branch to the end of the program exactly after the la
     - **Size:** 1
     - **Availability:** v8
     - **Cost:** 1
-    - **Description:** X is the contents of box A if A exists, else ''. Y is 1 if A exists, else 0.
+    - **Description:** X is the contents of box A if A exists, else {"''"}. Y is 1 if A exists, else 0.
     - **Groups:** `Box Access`
 
     <span class="opcode-detail-caption">Notes</span>
@@ -2040,7 +2040,7 @@ At v2 it became allowed to branch to the end of the program exactly after the la
     <span class="opcode-detail-caption">Immediate Parameters</span>
     <table>
   <thead><tr><th>Name</th><th>Encoding</th><th>Description</th></tr></thead>
-  <tbody><tr><td>BYTES ...</td><td>varuint count, [varuint length, bytes ...]</td><td>a block of byte constant values</td></tr></tbody>
+  <tbody><tr><td>BYTES {"..."}</td><td>varuint count, [varuint length, bytes {"..."}]</td><td>a block of byte constant values</td></tr></tbody>
 </table>
 
 </div>
@@ -2450,7 +2450,7 @@ Fails if A or B is not in G.<br />A and/or B are allowed to be the point at infi
     - **Size:** 2
     - **Availability:** v10
     - **Cost:** BN254g1=3600 + 90 per 32 bytes of B; BN254g2=7200 + 270 per 32 bytes of B; BLS12_381g1=6500 + 95 per 32 bytes of B; BLS12_381g2=14850 + 485 per 32 bytes of B
-    - **Description:** for curve points A and scalars B, return curve point B0A0 + B1A1 + B2A2 + ... + BnAn
+    - **Description:** for curve points A and scalars B, return curve point B0A0 + B1A1 + B2A2 + {"..."} + BnAn
     - **Groups:** `Cryptography`
 
     <span class="opcode-detail-caption">Notes</span>
@@ -2686,7 +2686,7 @@ Fails if A or B is not in G.<br />A and/or B are allowed to be the point at infi
     - **Size:** 1
     - **Availability:** v1
     - **Cost:** 1900
-    - **Description:** for (data A, signature B, pubkey C) verify the signature of ("ProgData" || program_hash || data) against the pubkey =&gt; &#123;0 or 1&#125;
+    - **Description:** for (data A, signature B, pubkey C) verify the signature of ({"\""}ProgData{"\""} || program_hash || data) against the pubkey =&gt; &#123;0 or 1&#125;
     - **Groups:** `Cryptography`
 
     <span class="opcode-detail-caption">Notes</span>
@@ -3630,7 +3630,7 @@ Signature B is variable-length, with maximum size 1423 bytes for FalconDet1024, 
     <span class="opcode-detail-caption">Immediate Parameters</span>
     <table>
   <thead><tr><th>Name</th><th>Encoding</th><th>Description</th></tr></thead>
-  <tbody><tr><td>UINT ...</td><td>varuint count, [varuint ...]</td><td>a block of int constant values</td></tr></tbody>
+  <tbody><tr><td>UINT {"..."}</td><td>varuint count, [varuint {"..."}]</td><td>a block of int constant values</td></tr></tbody>
 </table>
 
 </div>
@@ -4037,7 +4037,7 @@ Almost all smart contracts should use simpler and smaller methods (such as the [
     <span class="opcode-detail-caption">Immediate Parameters</span>
     <table>
   <thead><tr><th>Name</th><th>Encoding</th><th>Description</th></tr></thead>
-  <tbody><tr><td>TARGET ...</td><td>varuint count, [int16 (big-endian) ...]</td><td>list of labels</td></tr></tbody>
+  <tbody><tr><td>TARGET {"..."}</td><td>varuint count, [int16 (big-endian) {"..."}]</td><td>list of labels</td></tr></tbody>
 </table>
 
 </div>
@@ -4345,7 +4345,7 @@ Poseidon2 hashes field elements, not arbitrary byte strings; reducing external i
     <span class="opcode-detail-caption">Immediate Parameters</span>
     <table>
   <thead><tr><th>Name</th><th>Encoding</th><th>Description</th></tr></thead>
-  <tbody><tr><td>BYTES ...</td><td>varuint count, [varuint length, bytes ...]</td><td>a list of byte constants</td></tr></tbody>
+  <tbody><tr><td>BYTES {"..."}</td><td>varuint count, [varuint length, bytes {"..."}]</td><td>a list of byte constants</td></tr></tbody>
 </table>
 
 </div>
@@ -4401,7 +4401,7 @@ Poseidon2 hashes field elements, not arbitrary byte strings; reducing external i
     <span class="opcode-detail-caption">Immediate Parameters</span>
     <table>
   <thead><tr><th>Name</th><th>Encoding</th><th>Description</th></tr></thead>
-  <tbody><tr><td>UINT ...</td><td>varuint count, [varuint ...]</td><td>a list of int constants</td></tr></tbody>
+  <tbody><tr><td>UINT {"..."}</td><td>varuint count, [varuint {"..."}]</td><td>a list of int constants</td></tr></tbody>
 </table>
 
 </div>
@@ -4473,7 +4473,7 @@ Poseidon2 hashes field elements, not arbitrary byte strings; reducing external i
     - **Groups:** `Flow Control`
 
     <span class="opcode-detail-caption">Notes</span>
-    If the current frame was prepared by `proto A R`, `retsub` will remove the 'A' arguments from the stack, move the `R` return values down, and pop any stack locations above the relocated return values.
+    If the current frame was prepared by `proto A R`, `retsub` will remove the {"'"}A{"'"} arguments from the stack, move the `R` return values down, and pop any stack locations above the relocated return values.
 
 
 
@@ -4886,7 +4886,7 @@ Poseidon2 hashes field elements, not arbitrary byte strings; reducing external i
     <span class="opcode-detail-caption">Immediate Parameters</span>
     <table>
   <thead><tr><th>Name</th><th>Encoding</th><th>Description</th></tr></thead>
-  <tbody><tr><td>TARGET ...</td><td>varuint count, [int16 (big-endian) ...]</td><td>list of labels</td></tr></tbody>
+  <tbody><tr><td>TARGET {"..."}</td><td>varuint count, [int16 (big-endian) {"..."}]</td><td>list of labels</td></tr></tbody>
 </table>
 
 </div>

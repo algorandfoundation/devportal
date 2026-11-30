@@ -32,10 +32,66 @@ function mdxEscape(s = '') {
   return htmlEscape(s).replace(/{/g, '&#123;').replace(/}/g, '&#125;');
 }
 
-// Inline MDX-safe text (single line, no paragraph splitting)
-Handlebars.registerHelper('mdxText', (s = '') => {
-  return new Handlebars.SafeString(mdxEscape(s));
-});
+// Astro's smartypants (on for the whole site) curls ' and " and turns ... into
+// an ellipsis in Markdown text. Upstream opcode text uses these literally:
+// `''` is empty bytes, `"ProgData"` and `'A'` are quoted values, and `...` is
+// notation (`[varuint ...]`). keepPunctuation emits each such run as a JSX
+// string expression, which smartypants does not visit.
+// Left to smartypants on purpose, because upstream means them as typography:
+// `--`, which upstream writes for a dash, and an apostrophe between two letters
+// or digits (`A's`).
+// Not wrapped: code spans, which smartypants already skips, and [text](url)
+// link destinations, where an expression would break the link.
+// Throws on text it cannot handle safely, rather than render it wrong:
+// double backticks, a parenthesis inside a link destination, a bare URL or a
+// backslash next to a character it would wrap.
+const PUNCTUATION_SKIP = /(`[^`]*`|\]\([^)]*\))/; // one capture group, see below
+const LITERAL_PUNCTUATION = /'+|"+|\.{3,}/g;
+
+function keepPunctuation(s: string, opName = 'opcode text') {
+  const refuse = (what: string) => {
+    throw new Error(
+      `${opName}: cannot keep the punctuation of ${what} in "${s}". ` +
+        'Extend keepPunctuation in scripts/generate-opcode-list.ts.',
+    );
+  };
+  if (s.includes('``')) refuse('a double backtick');
+  return (
+    s
+      .split(PUNCTUATION_SKIP)
+      // split() puts the captured code spans and link destinations at odd
+      // indices, which is why PUNCTUATION_SKIP has exactly one capture group.
+      .map((part, i) => {
+        if (i % 2 === 1) {
+          if (part.startsWith('](') && part.slice(2).includes('(')) {
+            refuse('a link destination with a parenthesis');
+          }
+          return part;
+        }
+        if (/(?:https?:\/\/|www\.)\S*(?:['"]|\.{3})/.test(part)) {
+          refuse('a bare URL');
+        }
+        if (/\\(?=['"]|\.{3})/.test(part)) refuse('a backslash escape');
+        return part.replace(LITERAL_PUNCTUATION, (run, at: number) => {
+          const inWord =
+            run === "'" &&
+            /[A-Za-z0-9]/.test(part[at - 1] ?? '') &&
+            /[A-Za-z0-9]/.test(part[at + 1] ?? '');
+          return inWord ? run : `{${JSON.stringify(run)}}`;
+        });
+      })
+      .join('')
+  );
+}
+
+// Inline MDX-safe text (single line, no paragraph splitting). Called inside
+// {{#each opcodes}}, so `this` is the opcode, named in any error.
+Handlebars.registerHelper(
+  'mdxText',
+  function (this: { Name?: string }, s = '') {
+    return new Handlebars.SafeString(keepPunctuation(mdxEscape(s), this?.Name));
+  },
+);
 
 // 0x?? bytecode. Some opcodes (v13+) are multi-byte and arrive as an array,
 // e.g. [212, 1] -> `0xd4 0x01`.
@@ -55,22 +111,27 @@ Handlebars.registerHelper('groupList', arr => {
 });
 
 // Immediate parameters table (Name, Encoding, Comment)
-Handlebars.registerHelper('immediateTable', arr => {
-  if (!Array.isArray(arr) || arr.length === 0) return '';
-  const rows = arr
-    .map(it => {
-      const name = htmlEscape(it?.Name ?? '-');
-      const enc = htmlEscape(it?.Encoding ?? '-');
-      const cmt = htmlEscape(it?.Comment ?? '-');
-      return `<tr><td>${name}</td><td>${enc}</td><td>${cmt}</td></tr>`;
-    })
-    .join('');
-  const html = `<table>
+Handlebars.registerHelper(
+  'immediateTable',
+  function (this: { Name?: string }, arr) {
+    if (!Array.isArray(arr) || arr.length === 0) return '';
+    const cell = (v: unknown) =>
+      keepPunctuation(mdxEscape(String(v ?? '-')), this?.Name);
+    const rows = arr
+      .map(it => {
+        const name = cell(it?.Name);
+        const enc = cell(it?.Encoding);
+        const cmt = cell(it?.Comment);
+        return `<tr><td>${name}</td><td>${enc}</td><td>${cmt}</td></tr>`;
+      })
+      .join('');
+    const html = `<table>
   <thead><tr><th>Name</th><th>Encoding</th><th>Description</th></tr></thead>
   <tbody>${rows}</tbody>
 </table>`;
-  return new Handlebars.SafeString(html);
-});
+    return new Handlebars.SafeString(html);
+  },
+);
 
 // Field Reference table (Index, Name, Type columns), built from ArgDetails.
 // Index is the field's ByteEncoding: the number that goes in the bytecode.
@@ -157,21 +218,18 @@ Handlebars.registerHelper('metaTag', (name, introducedVersion, groups) => {
 });
 
 // Escape for MDX text (&, <, >, {, }) and return **Markdown** paragraphs (no <p> tags)
-Handlebars.registerHelper('mdxParagraphs', (s = '') => {
-  const mdxEscape = (str: string) =>
-    String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/{/g, '&#123;')
-      .replace(/}/g, '&#125;');
-
-  const parts = String(s).split(/\r?\n\r?\n/); // split paragraphs by blank line
-  const out = parts
-    .map(p => mdxEscape(p).replace(/\r?\n/g, '<br />'))
-    .join('\n\n'); // inline breaks
-  return new Handlebars.SafeString(out);
-});
+Handlebars.registerHelper(
+  'mdxParagraphs',
+  function (this: { Name?: string }, s = '') {
+    const parts = String(s).split(/\r?\n\r?\n/); // split paragraphs by blank line
+    const out = parts
+      .map(p =>
+        keepPunctuation(mdxEscape(p), this?.Name).replace(/\r?\n/g, '<br />'),
+      )
+      .join('\n\n'); // inline breaks
+    return new Handlebars.SafeString(out);
+  },
+);
 
 /* ───────── heading anchor ids ───────── */
 

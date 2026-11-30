@@ -46,6 +46,72 @@ describe('mdxText helper', () => {
   });
 });
 
+// Astro's smartypants curls ' and " and turns ... into an ellipsis in
+// Markdown text. It skips JSX string expressions, so where upstream uses these
+// characters literally the helpers emit them as a JSX string expression.
+describe('upstream punctuation is kept as written', () => {
+  it("box_get: empty bytes '' is emitted as a JSX string", () => {
+    expect(
+      render('{{{mdxParagraphs v}}}', {
+        v: "X is the contents of box A if A exists, else ''.",
+      }),
+    ).toBe('X is the contents of box A if A exists, else {"\'\'"}.');
+  });
+
+  it('ed25519verify: double quotes are emitted as JSX strings', () => {
+    expect(
+      render('{{{mdxParagraphs v}}}', { v: 'of ("ProgData" || data)' }),
+    ).toBe('of ({"\\""}ProgData{"\\""} || data)');
+  });
+
+  it("leaves -- and in-word apostrophes (A's) to smartypants", () => {
+    expect(
+      render('{{{mdxParagraphs v}}}', { v: "the end--that is, B's size" }),
+    ).toBe("the end--that is, B's size");
+  });
+
+  it('leaves code spans and link destinations alone', () => {
+    expect(
+      render('{{{mdxParagraphs v}}}', {
+        v: "`retsub` removes the 'A' args, not `'B'`; [spec](https://x.y/a'b)",
+      }),
+    ).toBe(
+      "`retsub` removes the {\"'\"}A{\"'\"} args, not `'B'`; [spec](https://x.y/a'b)",
+    );
+  });
+
+  it('Cost text is covered too, though no cost has these characters today', () => {
+    expect(render('{{{mdxText v}}}', { v: '1 per 32 bytes...' })).toBe(
+      '1 per 32 bytes{"..."}',
+    );
+  });
+
+  it('intcblock: every Immediate Parameters cell keeps its literal ...', () => {
+    const out = render('{{{immediateTable v}}}', {
+      v: [
+        {
+          Name: 'UINT ...',
+          Encoding: 'varuint count, [varuint ...]',
+          Comment: 'int constant values...',
+        },
+      ],
+    });
+    expect(out).toContain(
+      '<tr><td>UINT {"..."}</td><td>varuint count, [varuint {"..."}]</td>' +
+        '<td>int constant values{"..."}</td></tr>',
+    );
+  });
+
+  it.each([
+    ['a double backtick', "``it's``"],
+    ['a link destination with a parenthesis', "[x](https://x.y/a(b)) 'q'"],
+    ['a bare URL', "see https://x.y/a'b"],
+    ['a backslash escape', "else \\'\\'"],
+  ])('refuses %s rather than render it wrong', (what, v) => {
+    expect(() => render('{{{mdxParagraphs v}}}', { v })).toThrow(what);
+  });
+});
+
 /* ───────── Field Reference tables ───────── */
 
 // What the Index column must show: the field's ByteEncoding, i.e. the number
@@ -180,7 +246,7 @@ describe('Field Reference table: refuses data it does not understand', () => {
   });
 });
 
-describe('Field Reference tables on the real page', () => {
+describe('The real page, rendered in memory', () => {
   // This is the check that keeps working after every data refresh: it holds
   // no field numbers of its own. It renders the real template with the
   // shipped opcodes.json and, for every opcode, compares each table row with
@@ -265,6 +331,24 @@ describe('Field Reference tables on the real page', () => {
       );
       expect(section, op.Name).toContain(
         `- **Stack Output:** ${op.StackOutput}\n`,
+      );
+    }
+  });
+
+  it('no section leaves a literal \' " or ... for smartypants to rewrite', () => {
+    // Drop what smartypants does not touch: whole tags (their quoted
+    // attributes may hold a >), link destinations, code spans and JSX
+    // expressions. Whatever is left is Markdown text. It may still hold an
+    // in-word apostrophe (A's), which is left to smartypants on purpose.
+    // Each section was cut at `<div class="opcode-section"`; put back `<div`.
+    for (const [name, section] of sections) {
+      const text = ('<div' + section)
+        .replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, '')
+        .replace(/\]\([^)]*\)/g, ']')
+        .replace(/`[^`\n]*`/g, '')
+        .replace(/\{"(?:[^"\\]|\\.)*"\}/g, '');
+      expect(text, name).not.toMatch(
+        /"|\.{3}|(?<![A-Za-z0-9])'|'(?![A-Za-z0-9])/,
       );
     }
   });
