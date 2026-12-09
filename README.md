@@ -153,6 +153,7 @@ All commands are run from the root of the project:
 | ------------------- | -------------------------------------- |
 | `pnpm run lint`     | Run ESLint, Prettier, and Astro checks |
 | `pnpm run lint:fix` | Fix linting issues automatically       |
+| `pnpm run check:version-claims` | Fail on new "current version" style statements in hand-written docs (see [CONTRIBUTING.md](./CONTRIBUTING.md#version-specific-information)) |
 
 ### Content Generation
 
@@ -264,6 +265,7 @@ The [AVM Opcodes](https://dev.algorand.co/reference/algorand-teal/opcodes) refer
 - `opcodes.json` is the dataset; `opcodes.mdx` is rendered from it (auto, in `prebuild`).
 - `check:opcodes` runs during `prebuild` and prints a non-blocking warning when the dataset is out of date.
 - To refresh, run **Actions → Update Opcodes → Run workflow** (opens a `devrel`-reviewed PR), or run `pnpm run update:opcodes` locally on a dedicated branch.
+- The opcode names in the TEAL syntax-highlighting grammar (`src/utils/teal-syntax.json`) are topped up from the same dataset during `prebuild`, so new opcodes are highlighted without editing the grammar.
 
 ## Contributing
 
