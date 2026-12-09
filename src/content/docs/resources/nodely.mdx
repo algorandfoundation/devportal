@@ -30,7 +30,7 @@ Each endpoint listens on port 443. SDK configuration takes the base URL as liste
 
 | Capability          | Detail                                                                                               |
 | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| Archival data       | Every free `algod` and `indexer` endpoint is archival                                                |
+| Historical state    | Free `algod` access to past state depends on the network and date. See below.                        |
 | API surface         | Unmodified algod v2 and indexer v2 APIs                                                              |
 | Developer endpoints | Enabled on `algod`: `/v2/teal/compile`, `/v2/teal/disassemble`, and `/v2/transactions/async`         |
 | Authentication      | None. Requests carry no `X-Algo-API-Token` header                                                    |
@@ -38,6 +38,8 @@ Each endpoint listens on port 443. SDK configuration takes the base URL as liste
 | Distribution        | Primary endpoints are served through Cloudflare from 19 regions                                      |
 | SDK compatibility   | Standard Algorand SDKs and AlgoKit Utils work without changes, because the API is unmodified         |
 | Support             | Best effort, per Nodely's pricing page. The free tier has no service level agreement (SLA)           |
+
+On **January 1, 2027 at 00:00 UTC**, past-state queries on MainNet `algod` move to a paid plan. TestNet time travel remains on the free tier. This change concerns queries for state at a specific round, not whether the endpoint has an `indexer` API. See [Nodely's time travel guide](https://nodely.io/docs/access/time-travel/).
 
 ## Example Requests
 
@@ -108,6 +110,10 @@ Both names refer to the same service. Nodely is the operating company and AlgoNo
 
 Nodely applies quotas per project or site, and rate limits per user or Internet Protocol (IP) address.
 
+From **January 1, 2027 at 00:00 UTC**, the free tier allows 128,000 requests or 2 GB of responses per UTC day, whichever comes first. The limits apply per client IP and per site. The per-IP rate drops to 30 requests per second, with a separate limit of 5 requests per second for requests that send neither a `Referer` nor an `Origin` header. See [Nodely's quotas and rate limits](https://nodely.io/docs/access/limits/) for the full rules.
+
+The figures in the following table describe the limits before the change.
+
 | Limit                              | Value                                   | Applies to    |
 | ---------------------------------- | --------------------------------------- | ------------- |
 | Monthly requests                   | 6,000,000                               | Project       |
@@ -143,7 +149,7 @@ Nodely sells Unlimited, Business, and Enterprise tiers above the free tier, whic
 
 The free tier stops fitting an application when any of these hold:
 
-- Sustained traffic approaches the daily or monthly quota, or bursts past 60 requests per second.
+- Sustained traffic approaches the applicable quota or exceeds the per-second rate limit.
 - The added 150 ms of latency is too slow for the application.
 - The application needs an SLA.
 - Query patterns or client addresses cannot be routed through a third party.
