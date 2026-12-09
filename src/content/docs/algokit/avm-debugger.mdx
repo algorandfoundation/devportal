@@ -14,7 +14,6 @@ import importedCode from '/src/env.d.ts?raw';
 import { Aside } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import avmDebuggerExample from '/examples/algokit/py/algokit-py-avm-debugger-example.py?raw';
-import avmDebuggerDeployConfig from '/examples/algokit/py/algokit-py-avm-debugger-deploy-config.py?raw';
 import avmDebuggerFixed from '/examples/algokit/py/algokit-py-avm-debugger-fixed.py?raw';
 import avmDebuggerExtension from '@images/algokit-avm-debugger-extension.png';
 import avmDebuggerDebugTraces from '@images/algokit-py-avm-debugger-debug-traces.png';
@@ -63,13 +62,15 @@ Replace the content of `contract.py` with the code below.
   </TabItem>
 </Tabs>
 
-Add the below deployment code in `deploy.config` file:
+Then write the deployment script in the contract's `deploy_config.py` so that deploying the app also plays a game, which produces the transaction traces you will debug. The script needs to:
 
-<Tabs syncKey='lang'>
-  <TabItem label='Python' icon='seti:python'>
-    <Code code={avmDebuggerDeployConfig} lang='py' frame='none' showLineNumbers={false} />
-  </TabItem>
-</Tabs>
+1. Deploy the app with `deploy` on the generated `TicTacToeFactory`. It returns a pair: a `TicTacToeClient` connected to the deployed app, and the deployment result. Unpack it, for example `app_client, _ = factory.deploy()`, and use `app_client` for the calls below. The client itself cannot create or deploy an app.
+2. Fund the app account with its [base minimum balance](/concepts/accounts/overview/#minimum-balance), for example with the client's [`fund_app_account`](/docs/algokit-utils/python/latest/concepts/building/app-client/#funding-the-app-account). `new_game` checks that its payment covers exactly the [minimum balance increase for the game box](/concepts/smart-contracts/storage/box/#minimum-balance-requirement-for-boxes), so the base amount has to be paid separately.
+3. Create and fund two accounts, a host and a guest.
+4. Call `new_game` as the host and `join` as the guest, both with the `OptIn` on-complete action. Pass `new_game` the payment for the game box. Opting in creates each player's local state, which `move` updates when the game ends.
+5. Call `move` alternately as the host and the guest until the game ends.
+
+The script is not reproduced here because the client API it uses changes between AlgoKit Utils releases. Write it against the version installed in your project, using the [typed app client](/docs/algokit-utils/python/latest/concepts/building/typed-app-clients/#creating-a-typed-factory-instance) and [account management](/docs/algokit-utils/python/latest/concepts/core/account/) guides. If you are following an older tutorial that imports from `algokit_utils.beta`, see the [v3 migration guide](/docs/algokit-utils/python/latest/migration/v3-migration-guide/).
 
 ## Step 3: Compile & Deploy the Smart Contract
 
