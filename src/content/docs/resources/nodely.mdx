@@ -30,7 +30,7 @@ Each endpoint listens on port 443. SDK configuration takes the base URL as liste
 
 | Capability          | Detail                                                                                               |
 | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| Historical state    | Free `algod` access to past state depends on the network and date. See below.                        |
+| Historical state    | TestNet `algod` serves past state on the free tier. MainNet requires a paid plan. See below.         |
 | API surface         | Unmodified algod v2 and indexer v2 APIs                                                              |
 | Developer endpoints | Enabled on `algod`: `/v2/teal/compile`, `/v2/teal/disassemble`, and `/v2/transactions/async`         |
 | Authentication      | None. Requests carry no `X-Algo-API-Token` header                                                    |
@@ -39,7 +39,7 @@ Each endpoint listens on port 443. SDK configuration takes the base URL as liste
 | SDK compatibility   | Standard Algorand SDKs and AlgoKit Utils work without changes, because the API is unmodified         |
 | Support             | Best effort, per Nodely's pricing page. The free tier has no service level agreement (SLA)           |
 
-On **January 1, 2027 at 00:00 UTC**, past-state queries on MainNet `algod` move to a paid plan. TestNet time travel remains on the free tier. This change concerns queries for state at a specific round, not whether the endpoint has an `indexer` API. See [Nodely's time travel guide](https://nodely.io/docs/access/time-travel/).
+Since **December 15, 2026**, past-state queries on MainNet `algod` require a paid plan. TestNet time travel remains on the free tier. This change concerns queries for state at a specific round, not whether the endpoint has an `indexer` API. See [Nodely's time travel guide](https://nodely.io/docs/access/time-travel/).
 
 ## Example Requests
 
@@ -108,34 +108,29 @@ Both names refer to the same service. Nodely is the operating company and AlgoNo
 
 ## Free-Tier Limits
 
-Nodely applies quotas per project or site, and rate limits per user or Internet Protocol (IP) address.
+Nodely applies daily quotas and rate limits. Since **December 15, 2026**, both count [Nodely Work Units (NWU)](https://nodely.io/docs/access/nwu/) instead of requests. The number of NWU per call depends on the operation and its HTTP status, so the quota does not translate into a fixed number of requests.
 
-From **January 1, 2027 at 00:00 UTC**, the free tier allows 128,000 requests or 2 GB of responses per UTC day, whichever comes first. The limits apply per client IP and per site. The per-IP rate drops to 30 requests per second, with a separate limit of 5 requests per second for requests that send neither a `Referer` nor an `Origin` header. See [Nodely's quotas and rate limits](https://nodely.io/docs/access/limits/) for the full rules.
+| Limit                                                   | Value         | Applies to                           |
+| ------------------------------------------------------- | ------------- | ------------------------------------ |
+| Daily work                                              | 256,000 NWU   | IP, site, and user-agent groups      |
+| Daily response volume                                   | 2 GB          | IP, site, and user-agent groups      |
+| Work per second                                         | 30 NWU        | Client IP                            |
+| Work per second without a browser `Referer` or `Origin` | 5 NWU         | Client IP                            |
+| Work per second, all regions                            | 1,000 NWU     | Site                                 |
+| Transaction submissions per second                      | 18            | Client IP                            |
+| Concurrent calls                                        | 10            | Client IP                            |
+| Added latency                                           | 50 ms or more | Requests without a browser `Referer` |
 
-The figures in the following table describe the limits before the change.
-
-| Limit                              | Value                                   | Applies to    |
-| ---------------------------------- | --------------------------------------- | ------------- |
-| Monthly requests                   | 6,000,000                               | Project       |
-| Daily requests                     | 200,000                                 | Project       |
-| Monthly response volume            | 150 GB                                  | Project       |
-| Daily response volume              | 5 GB                                    | Project, user |
-| Requests per second                | 60                                      | User          |
-| Requests per second, all regions   | 1,000                                   | Site          |
-| Transaction submissions per second | 18                                      | User          |
-| Concurrent calls                   | 10                                      | User          |
-| Added latency                      | 150 ms, or 250 ms for archival requests | Every request |
-
-Nodely's quickstart page states the added latency as 50 ms. The fair usage policy states 150 ms, and this page uses the policy figure.
+The free tier stops at 256,000 NWU or 2 GB, whichever comes first, until the quota resets at 00:00 UTC. See [Nodely's quotas and rate limits](https://nodely.io/docs/access/limits/) for the full rules.
 
 ### Errors
 
-| Status | Cause                                                             |
-| ------ | ----------------------------------------------------------------- |
-| `429`  | The per-second rate limit or the concurrency limit was exceeded   |
-| `403`  | The daily request quota or the daily response volume was exceeded |
+| Status | Cause                                                                                                          |
+| ------ | -------------------------------------------------------------------------------------------------------------- |
+| `429`  | The per-second rate limit or the concurrency limit was exceeded                                                |
+| `403`  | The daily quota was exceeded. Nodely also rejects a growing share of requests as usage gets close to the quota |
 
-Failed requests count toward the quota. Nodely asks that clients apply exponential backoff after a `429` and not retry immediately.
+Requests that Nodely rejects at the edge for a quota or rate limit cost no NWU. Other `4xx` responses cost the same as a successful call. Nodely asks that clients apply exponential backoff after a `429` and not retry immediately. After the daily quota is used up, retrying before 00:00 UTC does not help.
 
 ### Conditions of Use
 
@@ -143,14 +138,15 @@ Projects issuing more than one million requests per month are asked to credit No
 
 ## Paid Tiers
 
-Nodely sells Unlimited, Business, and Enterprise tiers above the free tier, which differ in throughput, SLA, and support. Nodely Pricing under [Additional Resources](#additional-resources) lists the current terms.
+Nodely sells Boost, Unlimited, and Enterprise tiers above the free tier, which differ in throughput, SLA, and support. Nodely Pricing under [Additional Resources](#additional-resources) lists the current terms.
 
 ## When the Free Tier Stops Fitting
 
 The free tier stops fitting an application when any of these hold:
 
 - Sustained traffic approaches the applicable quota or exceeds the per-second rate limit.
-- The added 150 ms of latency is too slow for the application.
+- The added latency is too slow for the application.
+- The application queries past state on MainNet.
 - The application needs an SLA.
 - Query patterns or client addresses cannot be routed through a third party.
 
@@ -167,6 +163,8 @@ For a self-hosted setup, see [Algorand Node Types](/nodes/types) for hardware re
 - [Nodely QuickStart](https://nodely.io/docs/free/start/): free-tier overview and SDK setup.
 - [Nodely Endpoint Matrix](https://nodely.io/docs/free/endpoints/): every free-tier endpoint, including Tor and Voi networks.
 - [Nodely Backup Endpoints](https://nodely.io/docs/free/backup/): the primary, backup, and disaster recovery hostname sets.
+- [Nodely Quotas and Rate Limits](https://nodely.io/docs/access/limits/): daily quotas, rate limits, and error responses.
+- [Nodely Work Units](https://nodely.io/docs/access/nwu/): the cost of each operation.
 - [Nodely Fair Usage Policy](https://nodely.io/docs/free/policy/): free-tier quotas, throttling, and conditions of use.
 - [Nodely Pricing](https://nodely.io/pricing/): tier pricing, throughput limits, SLAs, and support levels.
 - [Nodely Documentation](https://nodely.io/docs/): telemetry, archival snapshots, Light Indexer, BigQuery dataset, IPFS gateway, and other Nodely services.
